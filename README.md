@@ -316,6 +316,33 @@ auto-deploys on every push, if you'd prefer either of those instead.
 
 ## Notes & next steps
 
+- **Fixed: the "Հեռացնել" button disappearing when a child has several classes.**
+  The name, every course pill, and the remove button were all crammed into one
+  flexible row that relied on wrapping to fit everything — fine with one or two
+  pills, but once a child (like "Arthur," with 5 classes) had enough pills to wrap
+  onto multiple lines, the button got squeezed out of the layout entirely rather
+  than dropping to its own line. Restructured into two clearly separate rows: name
+  and the remove button always together on top, every course pill wrapping freely
+  underneath — so the button is now always visible no matter how many classes a
+  child is enrolled in.
+
+- **New: the "📋 Գրանցումներ" table shows the email address as its own column** —
+  previously it only appeared for adult registrants, tucked inside the "Կապ" column
+  alongside their phone; children's registrations didn't show an email at all even
+  when one was provided. Now every registration has its own dedicated "Էլ. փոստ"
+  column regardless of type.
+
+- **Linking a parent to a child now handles "already linked" gracefully instead of
+  showing a raw duplicate error.** I traced through the code and permissions
+  carefully and both look correct — the teacher's roster and the parent-linking
+  section both query the same `parent_links` table fresh every time, with full admin
+  read access. Given that, if you still see a class not showing an already-linked
+  parent after this fix, it would be genuinely new information — a screenshot of
+  that specific case (which class, which child) would help pin down anything
+  deeper. What's fixed here regardless: attempting to link a pairing that already
+  exists no longer shows a confusing database error — it's treated as success and
+  the view refreshes to show the current, correct state.
+
 - **🚨 Critical fix — editing a registration never actually saved anything.** The
   `registrations` table has only ever had permissions for insert (public), select
   (admin), and delete (admin) — an UPDATE permission was never added, including when

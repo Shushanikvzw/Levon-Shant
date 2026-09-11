@@ -708,8 +708,7 @@ async function loadRegistrations(){
       const dob = isChild ? r.child_dob : r.dob;
       const contact = isChild
         ? `Մայր՝ ${escapeHtml(r.mother||"")}<br>Հայր՝ ${escapeHtml(r.father||"")}`
-        : `${escapeHtml(r.phone||"")}`;
-      const email = escapeHtml(r.email||"");
+        : escapeHtml(r.phone||"");
       const courses = (r.courses||[]).join(", ");
       const submitted = r.submitted_at ? new Date(r.submitted_at).toLocaleDateString() : "";
       return `<tr>
@@ -717,7 +716,7 @@ async function loadRegistrations(){
         <td>${escapeHtml(name||"")}</td>
         <td>${dob||""}</td>
         <td>${contact}</td>
-        <td>${email}</td>
+        <td>${escapeHtml(r.email||"")}</td>
         <td>${escapeHtml(courses)}</td>
         <td>${submitted}</td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1212,11 +1211,11 @@ function renderTeacherParentResults(registrationId, childEmail, searchTerm){
 
   resultsEl.querySelectorAll("[data-pickparent]").forEach(card=>{
     card.addEventListener("click", async ()=>{
+      const teacherId = document.getElementById("teacherLinkSelect").value;
+      const checked = [...document.querySelectorAll("#teacherLinkChecklist input:checked")].map(cb=>cb.value);
       try{
         const { error } = await supabase.from("parent_links").insert({ parent_user_id: card.dataset.pickparent, registration_id: card.dataset.forreg });
-        if (error) throw error;
-        const teacherId = document.getElementById("teacherLinkSelect").value;
-        const checked = [...document.querySelectorAll("#teacherLinkChecklist input:checked")].map(cb=>cb.value);
+        if (error && error.code !== "23505") throw error; // 23505 = already linked; not a real failure, just refresh below
         refreshTeacherLinkRoster(teacherId, checked);
       }catch(err){
         alert("Սխալ՝ " + err.message);
@@ -1316,16 +1315,19 @@ async function refreshParentLinks(){
     listEl.innerHTML = (links && links.length) ? links.map(l=>{
       const r = l.registrations;
       const myAssignments = assignmentsByReg[l.registration_id] || [];
-      const statusHtml = !r
+      const pillsHtml = !r
         ? ""
         : myAssignments.length
           ? myAssignments.map(a=> a.schedule
-              ? `<span class="status-pill" style="margin-left:8px;">✅ ${escapeHtml(a.schedule.course||"")} · ${timeLabel(a.schedule.start_time)}–${timeLabel(a.schedule.end_time)}</span>`
-              : `<span class="status-pill" style="margin-left:8px;">✅ Դասին նշանակված է</span>`).join("")
-          : `<span class="status-pill" style="margin-left:8px; background:var(--pomegranate); color:#fff;">⚠️ Դեռ դասի նշանակված չէ</span>`;
-      return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--paper-dim); padding:8px 12px; border-radius:10px; margin-bottom:6px;">
-        <span>${r ? escapeHtml(registrantDisplayName(r)) : "(գրանցումը ջնջված է)"}${statusHtml}</span>
-        <button class="btn danger small" data-removelink="${l.id}">Հեռացնել</button>
+              ? `<span class="status-pill">✅ ${escapeHtml(a.schedule.course||"")} · ${timeLabel(a.schedule.start_time)}–${timeLabel(a.schedule.end_time)}</span>`
+              : `<span class="status-pill">✅ Դասին նշանակված է</span>`).join("")
+          : `<span class="status-pill" style="background:var(--pomegranate); color:#fff;">⚠️ Դեռ դասի նշանակված չէ</span>`;
+      return `<div style="background:var(--paper-dim); padding:8px 12px; border-radius:10px; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong>${r ? escapeHtml(registrantDisplayName(r)) : "(գրանցումը ջնջված է)"}</strong>
+          <button class="btn danger small" data-removelink="${l.id}" style="flex:none;">Հեռացնել</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${pillsHtml}</div>
       </div>`;
     }).join("") : `<p class="helper">Դեռ կապակցված երեխա չկա։</p>`;
 
@@ -1373,7 +1375,7 @@ async function refreshParentLinks(){
         msg.className = "form-msg"; msg.textContent = "";
         try{
           const { error } = await supabase.from("parent_links").insert(autoMatches.map(r=>({ parent_user_id: parentId, registration_id: r.id })));
-          if (error) throw error;
+          if (error && error.code !== "23505") throw error;
           msg.textContent = "Կապակցվեց ✔"; msg.classList.add("show","ok");
           refreshParentLinks();
         }catch(err){
@@ -1425,7 +1427,7 @@ function renderParentLinkResults(searchTerm){
       msg.className = "form-msg"; msg.textContent = "";
       try{
         const { error } = await supabase.from("parent_links").insert({ parent_user_id: parentId, registration_id: card.dataset.linkreg });
-        if (error) throw error;
+        if (error && error.code !== "23505") throw error;
         msg.textContent = "Կապակցվեց ✔"; msg.classList.add("show","ok");
         refreshParentLinks();
       }catch(err){
