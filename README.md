@@ -323,6 +323,15 @@ auto-deploys on every push, if you'd prefer either of those instead.
 
 ## Notes & next steps
 
+- **Fixed: a checkbox label getting squeezed into a few characters per line next to
+  a dropdown.** This was a well-known CSS sizing quirk: a `<select>` with a long
+  option ("— Սկզբում (ամենավերևում) —") has an intrinsic minimum width that a grid
+  respects by default, even when the column is supposed to be an even 50/50 split —
+  so it took far more than its fair share, squeezing whatever sits next to it in the
+  other column down to almost nothing. Fixed at the shared `.field` level, so this
+  can't happen again in any other two-column form row across the site, not just this
+  one instance.
+
 - **Reordering courses is no longer a raw number.** "🎓 Գրանցման դասընթացներ" now has
   a "Տեղադրել՝" dropdown when adding or editing a course — pick "Սրանից հետո՝ «X»" to
   place it right after whichever course makes sense, or "Սկզբում" for the very top.
