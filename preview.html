@@ -1184,19 +1184,8 @@ tbody tr:hover{background:var(--paper-dim);}
               </div>
               <div class="field">
                 <label data-i18n="reg.courses">Նշել դասընթացի անուն(ներ)ը</label>
-                <div class="choice-group cf-courses">
-                  <label class="choice-item"><input type="checkbox" value="Նախադպրոցական"> <span data-i18n="reg.crs.preschool">Նախադպրոցական</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Այբբենարան"> <span data-i18n="reg.crs.abc">Այբբենարան</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Մայրենի"> <span data-i18n="reg.crs.mayreni">Մայրենի</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Գրականություն"> <span data-i18n="reg.crs.literature">Գրականություն</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Ես և շրջակա միջավայրը"> <span data-i18n="reg.crs.environment">Ես և շրջակա միջավայրը</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Հայրենագիտություն"> <span data-i18n="reg.crs.homeland">Հայրենագիտություն</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Պատմություն"> <span data-i18n="reg.crs.history">Պատմություն</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Հայերեն՝ օտարախոս երեխաների և մեծահասակների համար"> <span data-i18n="reg.crs.armForeign">Հայերեն՝ օտարախոս երեխաների և մեծահասակների համար</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Ժողովրդական պար"> <span data-i18n="reg.crs.folkDance">Ժողովրդական պար</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Ավանդական երգ ու պար"> <span data-i18n="reg.crs.tradDance">Ավանդական երգ ու պար</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Դաշնամուր"> <span data-i18n="reg.crs.piano">Դաշնամուր</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Շախմատ"> <span data-i18n="reg.crs.chess">Շախմատ</span></label>
+                <div class="choice-group cf-courses" data-courses-for="child">
+                  <p class="helper">Բեռնվում է…</p>
                 </div>
               </div>
               <button type="button" class="btn ghost small remove-child-btn" style="display:none;" data-i18n="reg.removeChild">✕ Հեռացնել այս երեխային</button>
@@ -1248,13 +1237,8 @@ tbody tr:hover{background:var(--paper-dim);}
           <div class="field"><label for="a_address" data-i18n="reg.a.address">Հասցե (լատինատառ)</label><input id="a_address" required></div>
           <div class="field">
             <label data-i18n="reg.courses">Նշել դասընթացի անուն(ներ)ը</label>
-            <div class="choice-group" id="a_courses">
-              <label class="choice-item"><input type="checkbox" value="Տառաուսուցում"> <span data-i18n="reg.crs.literacy">Տառաուսուցում</span></label>
-              <label class="choice-item"><input type="checkbox" value="Հայերենը որպես երկրորդ լեզու"> <span data-i18n="reg.crs.armSecond">Հայերենը որպես երկրորդ լեզու</span></label>
-              <label class="choice-item"><input type="checkbox" value="Ժողովրդական պար"> <span data-i18n="reg.crs.folkDance">Ժողովրդական պար</span></label>
-              <label class="choice-item"><input type="checkbox" value="Ավանդական երգ ու պար"> <span data-i18n="reg.crs.tradDance">Ավանդական երգ ու պար</span></label>
-              <label class="choice-item"><input type="checkbox" value="Դաշնամուր"> <span data-i18n="reg.crs.piano">Դաշնամուր</span></label>
-              <label class="choice-item"><input type="checkbox" value="Շախմատ"> <span data-i18n="reg.crs.chess">Շախմատ</span></label>
+            <div class="choice-group" id="a_courses" data-courses-for="adult">
+              <p class="helper">Բեռնվում է…</p>
             </div>
           </div>
           <div class="field">
@@ -1959,6 +1943,7 @@ function applyLang(lang){
   loadAlbums();
   loadCustomSections();
   updateHistoryToggleLabel();
+  renderRegistrationCourseCheckboxes(lang);
 }
 document.querySelectorAll("[data-i18n]").forEach(el=> el.dataset.orig = el.textContent);
 document.querySelectorAll("[data-i18n-aria]").forEach(el=> el.dataset.origAria = el.getAttribute("aria-label"));
@@ -3000,6 +2985,46 @@ function scheduleCourse(r, lang){
 }
 function scheduleTeacher(r, lang){
   return (lang !== "hy" && r.teacherLatin) ? r.teacherLatin : (r.teacher || r.teacherLatin || "");
+}
+
+// ---------------------------------------------------------
+// Registration form course checklist — admin-managed (previously
+// hardcoded), fetched once and rendered into whichever containers
+// are on the page. Re-rendering on a language switch preserves
+// whatever was already checked, since the stored value is always
+// the Armenian name regardless of display language.
+// ---------------------------------------------------------
+let registrationCoursesCache = [];
+
+async function fetchRegistrationCourses(){
+  if (!SUPABASE_READY) return [];
+  const { data, error } = await supabase.from("registration_courses").select("*").order("sort_order");
+  if (error){ console.warn("Could not load registration courses:", error.message); return []; }
+  return data || [];
+}
+
+function courseLabelForLang(course, lang){
+  if (lang === "nl") return course.name_nl || course.name_hy;
+  if (lang === "en") return course.name_en || course.name_hy;
+  return course.name_hy;
+}
+
+function renderRegistrationCourseCheckboxes(lang){
+  document.querySelectorAll("[data-courses-for]").forEach(container=>{
+    const forType = container.dataset.coursesFor; // "child" or "adult"
+    const previouslyChecked = new Set(Array.from(container.querySelectorAll("input:checked")).map(i=>i.value));
+    const courses = registrationCoursesCache.filter(c=>c.applies_to === forType || c.applies_to === "both");
+    container.innerHTML = courses.length ? courses.map(c=>{
+      const label = courseLabelForLang(c, lang);
+      const checked = previouslyChecked.has(c.name_hy) ? "checked" : "";
+      return `<label class="choice-item"><input type="checkbox" value="${escapeHtml(c.name_hy)}" ${checked}> <span>${escapeHtml(label)}</span></label>`;
+    }).join("") : `<p class="helper">${pickLang({hy:"Առայժմ դասընթացներ նշված չեն։", nl:"Nog geen cursussen ingesteld.", en:"No courses set yet."})}</p>`;
+  });
+}
+
+async function loadRegistrationCourses(){
+  registrationCoursesCache = await fetchRegistrationCourses();
+  renderRegistrationCourseCheckboxes(currentLang);
 }
 
 async function fetchSchedule(){
@@ -4290,6 +4315,7 @@ loadSchedule();
 loadStaff();
 loadYearCalDisplay();
 renderCalendar();
+loadRegistrationCourses();
 
 </script>
 </body>

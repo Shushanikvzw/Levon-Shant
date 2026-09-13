@@ -230,7 +230,7 @@ function renderDashboard(){
   loadCancellationScheduleOptions();
   loadStaffAdmin();
   loadYearCalAdmin();
-  if (currentRole === "admin"){ loadRegistrations(); loadUsers(); renderContentForm(); loadContactInfoForm(); loadNewSectionsAdmin(); loadClassRosterTab(); loadTeacherParentLinks(); }
+  if (currentRole === "admin"){ loadRegistrations(); loadUsers(); renderContentForm(); loadContactInfoForm(); loadNewSectionsAdmin(); loadClassRosterTab(); loadTeacherParentLinks(); loadRegCoursesAdmin(); }
 }
 
 // ---------------------------------------------------------
@@ -1943,6 +1943,170 @@ document.getElementById("scheduleCancelEdit")?.addEventListener("click", ()=>{
   editingScheduleId = null;
   document.getElementById("scheduleForm").reset();
   setScheduleFormMode(false);
+});
+
+// ---------------------------------------------------------
+// Registration form course list — admin-managed, shown dynamically
+// on the public registration form instead of being hardcoded.
+// ---------------------------------------------------------
+let editingRegCourseId = null;
+let regCoursesCache = [];
+const APPLIES_TO_LABELS = { child: "Միայն երեխաների", adult: "Միայն մեծահասակների", both: "Երկուսի համար" };
+
+function setRegCourseFormMode(editing){
+  document.getElementById("regCourseSubmitBtn").textContent = editing ? "Պահպանել փոփոխությունները" : "➕ Ավելացնել";
+  document.getElementById("regCourseCancelBtn").style.display = editing ? "" : "none";
+}
+
+// Populates the "place after" dropdown from the current cached order,
+// excluding the course being edited (a course can't be placed after itself).
+function populatePlaceAfterSelect(excludeId){
+  const select = document.getElementById("rc_place_after");
+  if (!select) return;
+  const options = [`<option value="">— Սկզբում (ամենավերևում) —</option>`];
+  regCoursesCache.filter(c=>c.id !== excludeId).forEach(c=>{
+    options.push(`<option value="${c.id}">Սրանից հետո՝ «${escapeHtml(c.name_hy)}»</option>`);
+  });
+  select.innerHTML = options.join("");
+}
+
+// Reassigns sort_order (0, 1, 2...) for every course in the given ordered
+// list of IDs, and persists it. Used both by the "place after" dropdown and
+// the up/down nudge buttons, so there's one single source of truth for order.
+async function persistCourseOrder(orderedIds){
+  await Promise.all(orderedIds.map((id, i)=> supabase.from("registration_courses").update({ sort_order: i }).eq("id", id)));
+}
+
+async function loadRegCoursesAdmin(){
+  const body = document.getElementById("regCourseBody");
+  if (!body) return;
+  try{
+    const { data, error } = await supabase.from("registration_courses").select("*").order("sort_order");
+    if (error) throw error;
+    const rows = data || [];
+    regCoursesCache = rows;
+    populatePlaceAfterSelect(editingRegCourseId);
+
+    body.innerHTML = rows.length ? rows.map((r, i)=>`
+      <tr>
+        <td>${escapeHtml(r.name_hy||"")}</td>
+        <td><span class="status-pill">${APPLIES_TO_LABELS[r.applies_to] || r.applies_to}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn ghost small" data-moveup="${r.id}" ${i === 0 ? "disabled" : ""} title="Վեր">↑</button>
+          <button class="btn ghost small" data-movedown="${r.id}" ${i === rows.length - 1 ? "disabled" : ""} title="Վար">↓</button>
+        </td>
+        <td>${r.active ? "✅" : "—"}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn ghost small" data-editrc="${r.id}">Խմբագրել</button>
+          <button class="btn danger small" data-delrc="${r.id}">Ջնջել</button>
+        </td>
+      </tr>`).join("") : `<tr><td colspan="5">Դեռ դասընթացներ չկան։</td></tr>`;
+
+    body.querySelectorAll("[data-moveup]").forEach(b=>{
+      b.addEventListener("click", async ()=>{
+        const idx = regCoursesCache.findIndex(c=>c.id === b.dataset.moveup);
+        if (idx <= 0) return;
+        const ids = regCoursesCache.map(c=>c.id);
+        [ids[idx-1], ids[idx]] = [ids[idx], ids[idx-1]];
+        await persistCourseOrder(ids);
+        loadRegCoursesAdmin();
+      });
+    });
+    body.querySelectorAll("[data-movedown]").forEach(b=>{
+      b.addEventListener("click", async ()=>{
+        const idx = regCoursesCache.findIndex(c=>c.id === b.dataset.movedown);
+        if (idx < 0 || idx >= regCoursesCache.length - 1) return;
+        const ids = regCoursesCache.map(c=>c.id);
+        [ids[idx], ids[idx+1]] = [ids[idx+1], ids[idx]];
+        await persistCourseOrder(ids);
+        loadRegCoursesAdmin();
+      });
+    });
+    body.querySelectorAll("[data-editrc]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const r = rows.find(x=>x.id === b.dataset.editrc);
+        if (!r) return;
+        editingRegCourseId = r.id;
+        document.getElementById("rc_id").value = r.id;
+        document.getElementById("rc_name_hy").value = r.name_hy || "";
+        document.getElementById("rc_name_nl").value = r.name_nl || "";
+        document.getElementById("rc_name_en").value = r.name_en || "";
+        document.querySelectorAll('input[name="rc_applies"]').forEach(radio=>{ radio.checked = radio.value === r.applies_to; });
+        document.getElementById("rc_active").checked = r.active;
+        populatePlaceAfterSelect(r.id);
+        // Pre-select "place after" to reflect this course's current position —
+        // i.e. whichever course currently comes right before it.
+        const idx = rows.findIndex(x=>x.id === r.id);
+        document.getElementById("rc_place_after").value = idx > 0 ? rows[idx-1].id : "";
+        setRegCourseFormMode(true);
+        document.getElementById("regCourseForm").scrollIntoView({ behavior:"smooth", block:"center" });
+      });
+    });
+    body.querySelectorAll("[data-delrc]").forEach(b=>{
+      b.addEventListener("click", async ()=>{
+        if (!confirm("Ջնջե՞լ այս դասընթացը ցանկից։ Այն այլևս չի երևա գրանցման ձևում, բայց արդեն կատարված գրանցումները չեն փոփոխվի։")) return;
+        await supabase.from("registration_courses").delete().eq("id", b.dataset.delrc);
+        loadRegCoursesAdmin();
+      });
+    });
+  }catch(err){
+    body.innerHTML = `<tr><td colspan="5">Սխալ՝ ${err.message}</td></tr>`;
+  }
+}
+
+document.getElementById("regCourseForm")?.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const msg = document.getElementById("regCourseMsg");
+  msg.className = "form-msg"; msg.textContent = "";
+  const basePayload = {
+    name_hy: document.getElementById("rc_name_hy").value.trim(),
+    name_nl: document.getElementById("rc_name_nl").value.trim() || null,
+    name_en: document.getElementById("rc_name_en").value.trim() || null,
+    applies_to: document.querySelector('input[name="rc_applies"]:checked')?.value || "both",
+    active: document.getElementById("rc_active").checked
+  };
+  const afterId = document.getElementById("rc_place_after").value;
+  try{
+    let savedId = editingRegCourseId;
+    if (editingRegCourseId){
+      const { error } = await supabase.from("registration_courses").update(basePayload).eq("id", editingRegCourseId);
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase.from("registration_courses").insert(basePayload).select().single();
+      if (error) throw error;
+      savedId = data.id;
+    }
+
+    // Recompute the full order based on the "place after" choice, then
+    // persist sort_order for every course in that new sequence.
+    const others = regCoursesCache.filter(c=>c.id !== savedId).map(c=>c.id);
+    let insertAt = others.length;
+    if (afterId){
+      const idx = others.indexOf(afterId);
+      insertAt = idx >= 0 ? idx + 1 : others.length;
+    } else {
+      insertAt = 0;
+    }
+    const newOrder = [...others.slice(0, insertAt), savedId, ...others.slice(insertAt)];
+    await persistCourseOrder(newOrder);
+
+    msg.textContent = "Պահպանվեց ✔"; msg.classList.add("show","ok");
+    editingRegCourseId = null;
+    document.getElementById("regCourseForm").reset();
+    document.getElementById("rc_active").checked = true;
+    setRegCourseFormMode(false);
+    loadRegCoursesAdmin();
+  }catch(err){
+    msg.textContent = "Սխալ՝ " + err.message; msg.classList.add("show","err");
+  }
+});
+
+document.getElementById("regCourseCancelBtn")?.addEventListener("click", ()=>{
+  editingRegCourseId = null;
+  document.getElementById("regCourseForm").reset();
+  document.getElementById("rc_active").checked = true;
+  populatePlaceAfterSelect(null);
+  setRegCourseFormMode(false);
 });
 
 async function loadScheduleAdmin(){

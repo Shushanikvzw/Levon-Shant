@@ -351,19 +351,8 @@
               </div>
               <div class="field">
                 <label data-i18n="reg.courses">Նշել դասընթացի անուն(ներ)ը</label>
-                <div class="choice-group cf-courses">
-                  <label class="choice-item"><input type="checkbox" value="Նախադպրոցական"> <span data-i18n="reg.crs.preschool">Նախադպրոցական</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Այբբենարան"> <span data-i18n="reg.crs.abc">Այբբենարան</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Մայրենի"> <span data-i18n="reg.crs.mayreni">Մայրենի</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Գրականություն"> <span data-i18n="reg.crs.literature">Գրականություն</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Ես և շրջակա միջավայրը"> <span data-i18n="reg.crs.environment">Ես և շրջակա միջավայրը</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Հայրենագիտություն"> <span data-i18n="reg.crs.homeland">Հայրենագիտություն</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Պատմություն"> <span data-i18n="reg.crs.history">Պատմություն</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Հայերեն՝ օտարախոս երեխաների և մեծահասակների համար"> <span data-i18n="reg.crs.armForeign">Հայերեն՝ օտարախոս երեխաների և մեծահասակների համար</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Ժողովրդական պար"> <span data-i18n="reg.crs.folkDance">Ժողովրդական պար</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Ավանդական երգ ու պար"> <span data-i18n="reg.crs.tradDance">Ավանդական երգ ու պար</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Դաշնամուր"> <span data-i18n="reg.crs.piano">Դաշնամուր</span></label>
-                  <label class="choice-item"><input type="checkbox" value="Շախմատ"> <span data-i18n="reg.crs.chess">Շախմատ</span></label>
+                <div class="choice-group cf-courses" data-courses-for="child">
+                  <p class="helper">Բեռնվում է…</p>
                 </div>
               </div>
               <button type="button" class="btn ghost small remove-child-btn" style="display:none;" data-i18n="reg.removeChild">✕ Հեռացնել այս երեխային</button>
@@ -415,13 +404,8 @@
           <div class="field"><label for="a_address" data-i18n="reg.a.address">Հասցե (լատինատառ)</label><input id="a_address" required></div>
           <div class="field">
             <label data-i18n="reg.courses">Նշել դասընթացի անուն(ներ)ը</label>
-            <div class="choice-group" id="a_courses">
-              <label class="choice-item"><input type="checkbox" value="Տառաուսուցում"> <span data-i18n="reg.crs.literacy">Տառաուսուցում</span></label>
-              <label class="choice-item"><input type="checkbox" value="Հայերենը որպես երկրորդ լեզու"> <span data-i18n="reg.crs.armSecond">Հայերենը որպես երկրորդ լեզու</span></label>
-              <label class="choice-item"><input type="checkbox" value="Ժողովրդական պար"> <span data-i18n="reg.crs.folkDance">Ժողովրդական պար</span></label>
-              <label class="choice-item"><input type="checkbox" value="Ավանդական երգ ու պար"> <span data-i18n="reg.crs.tradDance">Ավանդական երգ ու պար</span></label>
-              <label class="choice-item"><input type="checkbox" value="Դաշնամուր"> <span data-i18n="reg.crs.piano">Դաշնամուր</span></label>
-              <label class="choice-item"><input type="checkbox" value="Շախմատ"> <span data-i18n="reg.crs.chess">Շախմատ</span></label>
+            <div class="choice-group" id="a_courses" data-courses-for="adult">
+              <p class="helper">Բեռնվում է…</p>
             </div>
           </div>
           <div class="field">

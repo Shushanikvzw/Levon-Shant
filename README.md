@@ -92,6 +92,9 @@ supabase/migrations/0025_class_notes.sql  adds private teacher-only class notes,
 supabase/migrations/0026_registrations_admin_update.sql  fixes a missing permission —
                                           admin editing a registration silently did
                                           nothing until now, despite showing "Saved"
+supabase/migrations/0027_registration_courses.sql  moves the registration form's course
+                                          checklist into an admin-managed table, seeded
+                                          with what was previously hardcoded
 preview.html                    single self-contained file (CSS+JS inlined) of the PUBLIC site only,
                                  for quick viewing — admin.html is a separate file and isn't included
                                  in this preview, since it needs admin.js alongside it to work
@@ -198,8 +201,12 @@ all succeeded).
 27. New query again → paste `supabase/migrations/0026_registrations_admin_update.sql`
     → **Run**. **Critical** — without this, editing a registration in the admin
     dashboard silently does nothing at all, despite showing "Saved ✔".
+28. New query again → paste `supabase/migrations/0027_registration_courses.sql`
+    → **Run**. Moves the registration form's course checklist into an admin-managed
+    table, seeded with exactly what was previously hardcoded so nothing changes
+    until you actually edit something.
 
-All twenty-six files are safe to re-run if needed.
+All twenty-seven files are safe to re-run if needed.
 
 ## 3. Configure email/password sign-in
 
@@ -315,6 +322,23 @@ Netlify or Vercel work just as well and both connect directly to your GitHub rep
 auto-deploys on every push, if you'd prefer either of those instead.
 
 ## Notes & next steps
+
+- **Reordering courses is no longer a raw number.** "🎓 Գրանցման դասընթացներ" now has
+  a "Տեղադրել՝" dropdown when adding or editing a course — pick "Սրանից հետո՝ «X»" to
+  place it right after whichever course makes sense, or "Սկզբում" for the very top.
+  Saving automatically renumbers everything else to match. Each row in the table
+  also got ↑/↓ buttons for quick one-step nudges without opening the form at all.
+
+- **New: the registration form's course list is now admin-managed.** Previously
+  every course checkbox on both the child and adult registration forms was
+  hardcoded directly in the page — changing anything meant editing code. A new
+  "🎓 Գրանցման դասընթացներ" tab lets admin add, edit, delete, and reorder these
+  options directly, and choose whether each one shows on the child form, the adult
+  form, or both — with all-language names (Armenian/Dutch/English) like everywhere
+  else on the site. Deleting a course from this list only removes it from the form
+  going forward; it never touches any registration that already selected it. The
+  seed migration carries over exactly what was hardcoded before, so nothing changes
+  on the live form until admin actually edits something.
 
 - **Fixed: the "Հեռացնել" button disappearing when a child has several classes.**
   The name, every course pill, and the remove button were all crammed into one

@@ -527,6 +527,7 @@ function applyLang(lang){
   loadAlbums();
   loadCustomSections();
   updateHistoryToggleLabel();
+  renderRegistrationCourseCheckboxes(lang);
 }
 document.querySelectorAll("[data-i18n]").forEach(el=> el.dataset.orig = el.textContent);
 document.querySelectorAll("[data-i18n-aria]").forEach(el=> el.dataset.origAria = el.getAttribute("aria-label"));
@@ -1568,6 +1569,46 @@ function scheduleCourse(r, lang){
 }
 function scheduleTeacher(r, lang){
   return (lang !== "hy" && r.teacherLatin) ? r.teacherLatin : (r.teacher || r.teacherLatin || "");
+}
+
+// ---------------------------------------------------------
+// Registration form course checklist — admin-managed (previously
+// hardcoded), fetched once and rendered into whichever containers
+// are on the page. Re-rendering on a language switch preserves
+// whatever was already checked, since the stored value is always
+// the Armenian name regardless of display language.
+// ---------------------------------------------------------
+let registrationCoursesCache = [];
+
+async function fetchRegistrationCourses(){
+  if (!SUPABASE_READY) return [];
+  const { data, error } = await supabase.from("registration_courses").select("*").order("sort_order");
+  if (error){ console.warn("Could not load registration courses:", error.message); return []; }
+  return data || [];
+}
+
+function courseLabelForLang(course, lang){
+  if (lang === "nl") return course.name_nl || course.name_hy;
+  if (lang === "en") return course.name_en || course.name_hy;
+  return course.name_hy;
+}
+
+function renderRegistrationCourseCheckboxes(lang){
+  document.querySelectorAll("[data-courses-for]").forEach(container=>{
+    const forType = container.dataset.coursesFor; // "child" or "adult"
+    const previouslyChecked = new Set(Array.from(container.querySelectorAll("input:checked")).map(i=>i.value));
+    const courses = registrationCoursesCache.filter(c=>c.applies_to === forType || c.applies_to === "both");
+    container.innerHTML = courses.length ? courses.map(c=>{
+      const label = courseLabelForLang(c, lang);
+      const checked = previouslyChecked.has(c.name_hy) ? "checked" : "";
+      return `<label class="choice-item"><input type="checkbox" value="${escapeHtml(c.name_hy)}" ${checked}> <span>${escapeHtml(label)}</span></label>`;
+    }).join("") : `<p class="helper">${pickLang({hy:"Առայժմ դասընթացներ նշված չեն։", nl:"Nog geen cursussen ingesteld.", en:"No courses set yet."})}</p>`;
+  });
+}
+
+async function loadRegistrationCourses(){
+  registrationCoursesCache = await fetchRegistrationCourses();
+  renderRegistrationCourseCheckboxes(currentLang);
 }
 
 async function fetchSchedule(){
@@ -2858,3 +2899,4 @@ loadSchedule();
 loadStaff();
 loadYearCalDisplay();
 renderCalendar();
+loadRegistrationCourses();

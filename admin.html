@@ -143,6 +143,7 @@
         <div class="sidebar-group">
           <button class="sidebar-link active" data-panel="panel-publish" data-title="✍️ Հրապարակել">✍️ Հրապարակել</button>
           <button class="sidebar-link" data-panel="panel-schedule" data-title="🗓️ Դասացուցակ" data-admin-only="1">🗓️ Դասացուցակ</button>
+          <button class="sidebar-link" data-panel="panel-regcourses" data-title="🎓 Գրանցման դասընթացներ" data-admin-only="1">🎓 Գրանցման դասընթացներ</button>
           <button class="sidebar-link" data-panel="panel-staff" data-title="🧑‍🏫 Անձնակազմ" data-admin-only="1">🧑‍🏫 Անձնակազմ</button>
           <button class="sidebar-link" data-panel="panel-yearcal" data-title="📅 Տարեկան օրացույց">📅 Տարեկան օրացույց</button>
           <button class="sidebar-link" data-panel="panel-albums" data-title="🖼️ Լուսանկարների ալբոմներ">🖼️ Լուսանկարների ալբոմներ</button>
@@ -281,6 +282,42 @@
           <table>
             <thead><tr><th>Ամսաթիվ</th><th>Ինչ է չեղարկված</th><th>Պատճառ (ՀԱՅ)</th><th></th></tr></thead>
             <tbody id="cancelSaturdayBody"><tr><td colspan="4">Բեռնվում է…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registration form course list -->
+      <div class="dash-panel" id="panel-regcourses">
+        <p class="helper" style="margin-bottom:14px;">Այս ցանկը որոշում է, թե որ դասընթացներն են երևում գրանցման ձևում՝ հանրային կայքում («Ընտրել դասընթաց(ներ)» բաժնում)։ Փոփոխությունն անմիջապես երևում է կայքում։</p>
+        <form class="card-form" id="regCourseForm" style="max-width:760px; margin-bottom:24px;">
+          <input type="hidden" id="rc_id">
+          <div class="field-row-3">
+            <div class="field"><label>Անվանում — ՀԱՅ</label><input id="rc_name_hy" required></div>
+            <div class="field"><label>Naam — NL</label><input id="rc_name_nl"></div>
+            <div class="field"><label>Name — EN</label><input id="rc_name_en"></div>
+          </div>
+          <div class="field">
+            <label>Ո՞ւմ գրանցման ձևում է երևում</label>
+            <div class="choice-group">
+              <label class="choice-item"><input type="radio" name="rc_applies" value="both" checked> Երկուսի համար (երեխա և մեծահասակ)</label>
+              <label class="choice-item"><input type="radio" name="rc_applies" value="child"> Միայն երեխաների գրանցման ձևում</label>
+              <label class="choice-item"><input type="radio" name="rc_applies" value="adult"> Միայն մեծահասակների գրանցման ձևում</label>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="rc_place_after">Տեղադրել՝</label>
+              <select id="rc_place_after"><option value="">— Սկզբում (ամենավերևում) —</option></select>
+            </div>
+            <div class="field"><label style="display:flex; align-items:center; gap:8px; margin-top:30px; cursor:pointer;"><input type="checkbox" id="rc_active" checked style="width:auto;"> Ակտիվ է (երևում է կայքում)</label></div>
+          </div>
+          <button class="btn apricot small" type="submit" id="regCourseSubmitBtn">➕ Ավելացնել</button>
+          <button class="btn ghost small" type="button" id="regCourseCancelBtn" style="display:none;">Չեղարկել խմբագրումը</button>
+          <div class="form-msg" id="regCourseMsg"></div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Անվանում</th><th>Ո՞ւմ համար</th><th>Կարգ</th><th>Ակտիվ</th><th></th></tr></thead>
+            <tbody id="regCourseBody"><tr><td colspan="5">Բեռնվում է…</td></tr></tbody>
           </table>
         </div>
       </div>
