@@ -2122,13 +2122,16 @@ async function loadScheduleAdmin(){
         </label></td>
         <td><span class="status-pill">${DAY_LABELS_HY[r.dayOfWeek] ?? "Շաբաթ"}</span></td>
         <td>${timeLabel(r.start)}–${timeLabel(r.end)}</td>
-        <td>${escapeHtml(r.course||"")}${(r.courseNl || r.courseEn) ? ` <span class="helper" title="NL: ${escapeHtml(r.courseNl||"—")} · EN: ${escapeHtml(r.courseEn||"—")}">🌐</span>` : ""}</td>
-        <td>${escapeHtml(r.teacher||"")}${r.teacherLatin ? ` <span class="helper" title="${escapeHtml(r.teacherLatin)}">🔤</span>` : ""}</td>
+        <td>${escapeHtml(r.course||"")}${(r.courseNl || r.courseEn) ? ` <button type="button" class="helper" data-showinfo="NL: ${escapeHtml(r.courseNl||"—")} · EN: ${escapeHtml(r.courseEn||"—")}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🌐</button>` : ""}</td>
+        <td>${escapeHtml(r.teacher||"")}${r.teacherLatin ? ` <button type="button" class="helper" data-showinfo="${escapeHtml(r.teacherLatin)}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🔤</button>` : ""}</td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn ghost small" data-editsched="${r.id}">Խմբագրել</button>
           <button class="btn danger small" data-delsched="${r.id}">Ջնջել</button>
         </td>
       </tr>`).join("") : `<tr><td colspan="6">Դասացուցակը դատարկ է։</td></tr>`;
+    body.querySelectorAll("[data-showinfo]").forEach(b=>{
+      b.addEventListener("click", ()=> alert(b.dataset.showinfo));
+    });
     body.querySelectorAll("[data-toggleactive]").forEach(cb=>{
       cb.addEventListener("change", async ()=>{
         await supabase.from("schedule").update({ active: cb.checked }).eq("id", cb.dataset.toggleactive);
@@ -2710,10 +2713,13 @@ async function loadStaffAdmin(){
     const rows = await fetchStaff();
     body.innerHTML = rows.length ? rows.map(t=>`
       <tr>
-        <td>${escapeHtml(t.name||"")}${t.nameLatin ? ` <span class="helper" title="${escapeHtml(t.nameLatin)}">🔤</span>` : ""}</td>
-        <td>${escapeHtml(t.role||"")}${(t.roleNl || t.roleEn) ? ` <span class="helper" title="NL: ${escapeHtml(t.roleNl||"—")} · EN: ${escapeHtml(t.roleEn||"—")}">🌐</span>` : ""}</td>
+        <td>${escapeHtml(t.name||"")}${t.nameLatin ? ` <button type="button" class="helper" data-showinfo="${escapeHtml(t.nameLatin)}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🔤</button>` : ""}</td>
+        <td>${escapeHtml(t.role||"")}${(t.roleNl || t.roleEn) ? ` <button type="button" class="helper" data-showinfo="NL: ${escapeHtml(t.roleNl||"—")} · EN: ${escapeHtml(t.roleEn||"—")}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🌐</button>` : ""}</td>
         <td><button class="btn danger small" data-delstaff="${t.id}">Ջնջել</button></td>
       </tr>`).join("") : `<tr><td colspan="3">Անձնակազմի ցանկը դատարկ է։</td></tr>`;
+    body.querySelectorAll("[data-showinfo]").forEach(b=>{
+      b.addEventListener("click", ()=> alert(b.dataset.showinfo));
+    });
     body.querySelectorAll("[data-delstaff]").forEach(b=>{
       b.addEventListener("click", async ()=>{
         if (!confirm("Ջնջե՞լ այս անձնակազմի անդամին։")) return;
@@ -2843,7 +2849,7 @@ async function loadYearCalAdmin(){
       const rowsHtml = list.map(r=>`
         <tr>
           <td>${formatDateRange(r.start, r.end)}</td>
-          <td>${escapeHtml(r.labelHy||"")}${(r.labelNl || r.labelEn) ? ` <span class="helper" title="NL: ${escapeHtml(r.labelNl||"—")} · EN: ${escapeHtml(r.labelEn||"—")}">🌐</span>` : ""}</td>
+          <td>${escapeHtml(r.labelHy||"")}${(r.labelNl || r.labelEn) ? ` <button type="button" class="helper" data-showinfo="NL: ${escapeHtml(r.labelNl||"—")} · EN: ${escapeHtml(r.labelEn||"—")}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🌐</button>` : ""}</td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn ghost small" data-edityc="${r.id||''}">Խմբագրել</button>
             <button class="btn danger small" data-delyc="${r.id||''}">Ջնջել</button>
@@ -2870,6 +2876,9 @@ async function loadYearCalAdmin(){
       });
     });
 
+    wrap.querySelectorAll("[data-showinfo]").forEach(b=>{
+      b.addEventListener("click", ()=> alert(b.dataset.showinfo));
+    });
     wrap.querySelectorAll("[data-delyc]").forEach(b=>{
       b.addEventListener("click", async ()=>{
         if (!confirm("Ջնջե՞լ այս գիծը տարեկան օրացույցից։")) return;

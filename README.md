@@ -323,6 +323,37 @@ auto-deploys on every push, if you'd prefer either of those instead.
 
 ## Notes & next steps
 
+- **Full site-wide mobile and usability audit.** Went through the header, hero,
+  about/timeline, department grid, staff, calendar, registration forms, contact/map,
+  footer, every modal, and the entire admin dashboard (sidebar, tables, forms,
+  roster board) checking for fixed widths that could overflow a narrow phone, missing
+  wrap behavior, undersized touch targets, and hard-to-read text. The great majority
+  of the site was already solidly covered from previous rounds of mobile work — no
+  new layout bugs turned up there.
+  - **One real, meaningful bug did turn up, and it's now fixed everywhere it
+    appeared (4 places: the schedule table, the staff table, and the yearly calendar
+    table).** Several small "🌐"/"🔤" icons — showing a course's Dutch/English name or
+    a teacher's Latin-script name — relied on the HTML `title` attribute, which only
+    ever appears on hover. Touch devices have no hover state at all, so this
+    information was completely unreachable from a phone or tablet, not just harder to
+    get to. Changed to tap/click-to-reveal instead, which works identically on both
+    desktop and mobile.
+
+- **Mobile pass over everything added since the last audit** — password visibility
+  toggles, announcement/class-note sharing, class notes, teacher contact sharing,
+  voting, the new registration courses admin panel, and Saturday/Sunday scheduling.
+  Checked each against the same issues found before (fixed-width layouts, missing
+  wrap behavior, oversized alignment hacks). Almost everything already correctly
+  inherits the mobile patterns established earlier (collapsible admin sidebar,
+  stacking form rows, wrapping button rows, scrollable tables) without needing
+  anything new — the admin sidebar's collapsible menu in particular already covers
+  the new "🎓 Գրանցման դասընթացներ" tab automatically, since it's just another entry
+  in the same list. One genuine issue did turn up: the "Ակտիվ է" checkbox in that new
+  panel has a fixed spacing hack to align it next to the dropdown on desktop, which
+  turned into an oversized, purposeless gap once the row stacks vertically on a
+  phone — removed specifically for the stacked (mobile) case only, desktop
+  alignment is unaffected.
+
 - **Fixed: a checkbox label getting squeezed into a few characters per line next to
   a dropdown.** This was a well-known CSS sizing quirk: a `<select>` with a long
   option ("— Սկզբում (ամենավերևում) —") has an intrinsic minimum width that a grid
