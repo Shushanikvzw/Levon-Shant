@@ -72,6 +72,7 @@ const i18n = {
   hy: {}, // Armenian text already lives in the HTML as the default
   nl: {
     "brand.title": "Levon Shant Zaterdagschool",
+    "item.home": "Naar de schoolwebsite",
     "brand.sub": "Hamazkayin-afdeling Mechelen",
     "nav.about": "Onze school",
     "nav.hamazkayin": "Hamazkayin",
@@ -233,6 +234,7 @@ const i18n = {
   },
   en: {
     "brand.title": "Levon Shant Saturday School",
+    "item.home": "To the school website",
     "brand.sub": "Hamazkayin Mechelen branch",
     "nav.about": "Our school",
     "nav.hamazkayin": "Hamazkayin",
@@ -760,7 +762,7 @@ async function openPostDetail(post){
 
 document.getElementById("closePostDetail")?.addEventListener("click", closeItem);
 document.getElementById("postDetailBackdrop")?.addEventListener("click", (e)=>{
-  if (e.target.id === "postDetailBackdrop") closeItem();
+  if (e.target.id === "postDetailBackdrop" && !inItemView()) closeItem();
 });
 
 function wireCardClicks(container){
@@ -822,19 +824,27 @@ function hideItemWindows(){
   ["postDetailBody", "lightboxMedia"].forEach(id=> document.getElementById(id)?.querySelectorAll("video, iframe").forEach(m=>m.remove()));
   closeShare();
 }
-function closeItem(){ hideItemWindows(); setAddress(null); }
+const pageTitle = document.title;
+// Opened from a shared link: the item fills the screen, without the homepage around it
+const inItemView = ()=> document.documentElement.classList.contains("item-view");
+function leaveItemView(){
+  document.documentElement.classList.remove("item-view");
+  document.title = pageTitle;
+}
+function closeItem(){ hideItemWindows(); leaveItemView(); setAddress(null); }
+document.getElementById("itemBarHome")?.addEventListener("click", (e)=>{ e.preventDefault(); closeItem(); });
 
 async function openFromAddress(){
   const link = currentLinkItem();
-  if (!link){ hideItemWindows(); return; }
+  if (!link){ hideItemWindows(); leaveItemView(); return; }
   if (link.key === "album"){
     let album = albumsCache.find(a=>String(a.id) === link.id);
     if (!album) album = (await fetchAlbums()).find(a=>String(a.id) === link.id);
-    if (album){ openAlbumLightbox(album); return; }
+    if (album){ if (inItemView()) document.title = albumText(album, "title", currentLang); openAlbumLightbox(album); return; }
   } else {
     let post = allKnownPosts.find(p=>String(p.id) === link.id);
     if (!post) post = (await fetchPosts()).find(p=>String(p.id) === link.id);
-    if (post){ openPostDetail(post); return; }
+    if (post){ if (inItemView()) document.title = postTitle(post, currentLang); openPostDetail(post); return; }
   }
   const body = document.getElementById("postDetailBody");
   if (body) body.innerHTML = `<p style="margin:0; padding-right:40px; font-size:1.05rem;">${pickLang({hy:"Այս էջն այլևս հասանելի չէ։", nl:"Deze pagina is niet meer beschikbaar.", en:"This page is no longer available."})}</p>`;
@@ -843,7 +853,27 @@ async function openFromAddress(){
 window.addEventListener("popstate", openFromAddress);
 
 let shareOpener = null;
-function openShare({ url, title, date }){
+// share/<item>.html is a small page with the item's own picture and title for WhatsApp, Facebook, …
+// It is made automatically (see tools/share_pages.py). Until it exists, the direct link is shared.
+async function sharePage(key, id){
+  if (!/^https?:$/.test(location.protocol)) return "";
+  const lang = currentLang === "hy" ? "" : `-${currentLang}`;
+  const url = new URL(`share/${key}-${id}${lang}.html`, location.origin + location.pathname.replace(/[^/]*$/, "")).href;
+  try{ const r = await fetch(url, { method:"HEAD", cache:"no-store" }); return r.ok ? url : ""; }catch(err){ return ""; }
+}
+// The poster itself, to send along from a phone
+async function sharePicture(src, title){
+  if (!src || !navigator.canShare) return null;
+  try{
+    const blob = await (await fetch(src)).blob();
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(blob.type) || blob.size > 15e6) return null;
+    const file = new File([blob], `levon-shant.${blob.type.split("/")[1].replace("jpeg", "jpg")}`, { type:blob.type });
+    return navigator.canShare({ files:[file], text:title }) ? file : null;
+  }catch(err){ return null; }
+}
+async function openShare({ key, id, title, date, image }){
+  shareOpener = document.activeElement;
+  const url = (await sharePage(key, id)) || itemLink(key, id);
   const backdrop = document.getElementById("shareBackdrop");
   const body = document.getElementById("shareBody");
   if (!backdrop || !body) return;
@@ -861,11 +891,18 @@ function openShare({ url, title, date }){
     <h2 id="shareTitle">${pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"})}</h2>
     <p class="share-what">${escapeHtml(text)}</p>
     <div class="share-grid">${targets.map(([n, href, c])=>`<a href="${escapeHtml(href)}" target="_blank" rel="noopener" style="--c:${c}">${escapeHtml(n)}</a>`).join("")}</div>
-    ${navigator.share ? `<button type="button" class="btn ghost share-more">${pickLang({hy:"Այլ հավելվածներ…", nl:"Andere apps…", en:"Other apps…"})}</button>` : ""}
+    <button type="button" class="btn apricot share-more" id="sharePic" hidden>🖼️ ${pickLang({hy:"Ուղարկել նկարով", nl:"Delen met afbeelding", en:"Share with the picture"})}</button>
+    ${navigator.share ? `<button type="button" class="btn ghost share-more" id="shareApps">${pickLang({hy:"Այլ հավելվածներ…", nl:"Andere apps…", en:"Other apps…"})}</button>` : ""}
     <label for="shareUrl">${pickLang({hy:"Հղում", nl:"Link", en:"Link"})}</label>
     <div class="share-copy"><input id="shareUrl" readonly value="${escapeHtml(url)}"><button type="button" class="btn blue" id="shareCopy">${pickLang({hy:"Պատճենել", nl:"Kopiëren", en:"Copy"})}</button></div>
     <p class="share-done" role="status"></p>`;
-  body.querySelector(".share-more")?.addEventListener("click", ()=> navigator.share({ title, text, url }).catch(()=>{}));
+  sharePicture(image, title).then(file=>{
+    const btn = body.querySelector("#sharePic");
+    if (!file || !btn) return;
+    btn.hidden = false;
+    btn.addEventListener("click", ()=> navigator.share({ files:[file], text:`${text}\n${url}` }).catch(()=>{}));
+  });
+  body.querySelector("#shareApps")?.addEventListener("click", ()=> navigator.share({ title, text, url }).catch(()=>{}));
   const field = body.querySelector("#shareUrl");
   field.addEventListener("focus", ()=>field.select());
   body.querySelector("#shareCopy").addEventListener("click", async ()=>{
@@ -876,7 +913,6 @@ function openShare({ url, title, date }){
       ? pickLang({hy:"Հղումը պատճենված է ✔", nl:"Link gekopieerd ✔", en:"Link copied ✔"})
       : pickLang({hy:"Ընտրեք հղումը և պատճենեք այն։", nl:"Selecteer de link en kopieer ze.", en:"Select the link and copy it."});
   });
-  shareOpener = document.activeElement;
   backdrop.classList.add("open");
   document.getElementById("closeShare")?.focus();
 }
@@ -898,15 +934,16 @@ document.addEventListener("keydown", (e)=>{
   if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopImmediatePropagation();
 }, true);
 
-const sharePost = (post)=> openShare({ url:itemLink(linkKeyFor(post), post.id), title:postTitle(post, currentLang), date:post.date || "" });
-const shareAlbum = (album)=> openShare({ url:itemLink("album", album.id), title:albumText(album, "title", currentLang), date:album.event_date || "" });
+const sharePost = (post)=> openShare({ key:linkKeyFor(post), id:post.id, title:postTitle(post, currentLang), date:post.date || "", image:!post.media_type || post.media_type === "image" ? post.media_url : "" });
+const shareAlbum = (album)=> openShare({ key:"album", id:album.id, title:albumText(album, "title", currentLang), date:album.event_date || "", image:(album.media || []).find(m=>m.type === "image")?.url });
 const shareButtonHTML = (label)=> `<button type="button" class="share-btn" data-share aria-label="${escapeHtml(pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"}) + ": " + label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.600 10.800 15.400 6.900M8.600 13.200l6.800 3.900" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="5.500" r="3" fill="currentColor"/><circle cx="18" cy="18.500" r="3" fill="currentColor"/></svg>${pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"})}</button>`;
 
-// Ticket shop of an event. Hidden once the event is over.
+// Ticket shop of an event or announcement. For an event it disappears once the event is over; the date of
+// an announcement is usually the day it was published, so there the button stays until the link is removed.
 function ticketLink(post){
-  if (post.type !== "event" || !/^https?:\/\//i.test(post.ticket_url || "")) return "";
+  if (!["event", "news"].includes(post.type) || !/^https?:\/\//i.test(post.ticket_url || "")) return "";
   const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-  return post.date && post.date < today ? "" : post.ticket_url;
+  return post.type === "event" && post.date && post.date < today ? "" : post.ticket_url;
 }
 
 let allPostsCache = [];
@@ -1092,7 +1129,7 @@ function openAlbumLightbox(album){
 
 document.getElementById("closeAlbumLightbox")?.addEventListener("click", closeItem);
 document.getElementById("albumLightbox")?.addEventListener("click", (e)=>{
-  if (e.target.id === "albumLightbox") closeItem();
+  if (e.target.id === "albumLightbox" && !inItemView()) closeItem();
 });
 document.getElementById("lightboxPrev")?.addEventListener("click", ()=>{
   if (!lightboxAlbum) return;
@@ -3122,8 +3159,10 @@ renderClassesList("hy");
 updateHistoryToggleLabel();
 const linkedLang = new URLSearchParams(location.search).get("lang");
 if (linkedLang !== "hy" && SUPPORTED_LANGS.includes(linkedLang)) applyLang(linkedLang); // a shared link opens in the sender's language
-const itemsReady = Promise.allSettled([loadFeed(), loadGallery(), loadAlbums()]);
-if (currentLinkItem()) itemsReady.then(openFromAddress);
+if (currentLinkItem()) openFromAddress(); else leaveItemView();
+loadFeed();
+loadGallery();
+loadAlbums();
 loadCustomSections();
 loadSiteContent();
 loadSchedule();

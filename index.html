@@ -52,6 +52,8 @@
 }
 </script>
 
+<!-- Opened from a shared link: show only that event or album, not the homepage -->
+<script>if (/[?&](event|post|album)=./.test(location.search)) document.documentElement.classList.add("item-view");</script>
 <link rel="stylesheet" href="style.css">
 
 <!-- Winter edition (1 Dec – end of Feb, automatic). Remove these three lines to switch it off for good. -->
@@ -70,6 +72,9 @@
 <body>
 
 <!-- ============ HEADER ============ -->
+<div id="itemCover"><p>…</p></div>
+<div id="itemBar"><strong data-i18n="brand.title">Լևոն Շանթի անվան շաբաթօրյա դպրոց</strong><a href="./" id="itemBarHome" data-i18n="item.home">Դպրոցի կայքը</a></div>
+
 <header class="site">
   <div class="nav-row container">
     <a class="brand" href="#top" aria-label="Գլխավոր էջ" data-i18n-aria="aria.home">

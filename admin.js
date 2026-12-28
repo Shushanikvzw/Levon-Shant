@@ -285,7 +285,7 @@ function updatePostRegRowVisibility(){
   const row = document.getElementById("postRegRow");
   if (row) row.style.display = isEvent ? "" : "none";
   const ticketRow = document.getElementById("postTicketRow");
-  if (ticketRow) ticketRow.style.display = isEvent ? "" : "none";
+  if (ticketRow) ticketRow.style.display = document.getElementById("postType").value === "gallery" ? "none" : "";
   const limitRow = document.getElementById("postRegLimitRow");
   if (limitRow) limitRow.style.display = (isEvent && document.getElementById("postRequiresReg").checked) ? "" : "none";
 }
@@ -330,7 +330,7 @@ document.getElementById("postForm")?.addEventListener("submit", async (e)=>{
       requires_registration: requiresReg,
       registration_limit: (requiresReg && limitVal) ? parseInt(limitVal, 10) : null
     };
-    const ticketUrl = type === "event" ? normalizeUrl(document.getElementById("postTicketUrl").value) : "";
+    const ticketUrl = type !== "gallery" ? normalizeUrl(document.getElementById("postTicketUrl").value) : "";
     if (ticketUrl){
       let ok = false;
       try{ ok = new URL(ticketUrl).hostname.includes("."); }catch(err2){}

@@ -46,6 +46,7 @@ supabase/migrations/0030_staff_certificates.sql  certificates (PDF or photo) per
 supabase/migrations/0031_tree_wishes_turn.sql  side of the turning tree where a wish hangs
 supabase/migrations/0032_event_tickets.sql  ticket-shop link per event
 share-image.jpg                 picture shown when a link is shared on WhatsApp, Facebook, …
+tools/share_pages.py + .github/workflows/share-pages.yml   make share/*.html: own picture and title per event/album when shared (twice an hour, on GitHub)
 app.js                          public-site logic: i18n, calendar, registration forms, EmailJS,
                                  and the parent/teacher portal modal (auth + announcements)
 admin.js                        admin-only logic: auth, all publishing/editing/CRUD actions

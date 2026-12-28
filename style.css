@@ -886,3 +886,18 @@ tbody tr:hover{background:var(--paper-dim);}
 .share-copy{display:flex; gap:8px;}
 .share-copy input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--paper); color:var(--ink); font-size:.95rem;}
 .share-done{min-height:1.5em; margin:8px 0 0; font-weight:600; color:var(--blue);}
+
+/* ---------- opened from a shared link: only the event or album ---------- */
+#itemCover, #itemBar{display:none;}
+.item-view{overflow:hidden;}
+.item-view #itemCover{display:grid; place-items:center; position:fixed; inset:0; z-index:199; background:var(--blue-deep); color:#fff; font-size:2rem;}
+.item-view #itemBar{display:flex; align-items:center; justify-content:space-between; gap:12px; position:fixed; inset:0 0 auto; z-index:205; height:60px; padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left)); background:var(--blue-deep); color:#fff; border-bottom:1px solid rgba(255,255,255,.18);}
+#itemBar strong{font-family:'Noto Serif Armenian',serif; line-height:1.2; min-width:0;}
+#itemBar a{flex:none; display:flex; align-items:center; min-height:44px; text-decoration:none; padding:8px 16px; border-radius:999px; border:1.5px solid rgba(255,255,255,.5); background:none; color:#fff; font:inherit; font-size:.88rem; font-weight:600; cursor:pointer;}
+#itemBar a:hover{background:rgba(255,255,255,.14);}
+.item-view #postDetailBackdrop, .item-view #albumLightbox{background:none; backdrop-filter:none; padding:76px 16px 16px; align-items:flex-start; overflow-y:auto;}
+.item-view #postDetailBackdrop .modal, .item-view #albumLightbox .modal{max-height:none; margin:0 auto; max-width:760px;}
+.item-view #postDetailBody > img:first-child, .item-view #postDetailBody img{max-height:64vh; object-fit:contain;}
+.item-view #closePostDetail, .item-view #closeAlbumLightbox{display:none;}
+.share-more[hidden]{display:none;}
+@media (max-width:480px){#itemBar strong{font-size:.86rem;} #itemBar a{padding:8px 12px; font-size:.8rem;}}
