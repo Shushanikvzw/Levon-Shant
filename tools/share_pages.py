@@ -98,7 +98,8 @@ def picture(name, url):
 def page(kind, item, lang, img):
     locale, school, open_word = LANGS[lang]
     title = " ".join(text(item, "title", lang).split()) or school
-    date = str(item.get("event_date" if kind == "album" else "date") or "")
+    # the date of an announcement is the day it was published, not the day something takes place
+    date = "" if kind == "post" else str(item.get("event_date" if kind == "album" else "date") or "")
     d = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", date)
     date = f"{d[3]}/{d[2]}/{d[1]}" if d else ""
     body = " ".join(text(item, "description" if kind == "album" else "body", lang).split())
