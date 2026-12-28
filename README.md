@@ -39,6 +39,8 @@ mobile.css                      phone and tablet layout for both pages (loaded l
 winter.css / winter.js / winter-tree.js   winter edition with the wish tree
 seasons.css / seasons.js        Easter, Vardavar, back-to-school and 24 April editions
 supabase/migrations/0028_tree_wishes.sql  table for the wish tree, with staff approval
+supabase/migrations/0029_staff_profiles.sql  biography, career and first teaching year per teacher
+supabase/migrations/0030_staff_certificates.sql  certificates (PDF or photo) per teacher
 app.js                          public-site logic: i18n, calendar, registration forms, EmailJS,
                                  and the parent/teacher portal modal (auth + announcements)
 admin.js                        admin-only logic: auth, all publishing/editing/CRUD actions

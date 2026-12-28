@@ -2668,8 +2668,88 @@ async function fetchStaff(){
   if (!SUPABASE_READY) return [];
   const { data, error } = await supabase.from("staff").select("*").order("created_at");
   if (error){ console.warn(error.message); return []; }
-  return (data || []).map(t=>({ id:t.id, name:t.name, nameLatin:t.name_latin, role:t.role, roleNl:t.role_nl, roleEn:t.role_en, photoUrl:t.photo_url }));
+  return (data || []).map(t=>({ id:t.id, name:t.name, nameLatin:t.name_latin, role:t.role, roleNl:t.role_nl, roleEn:t.role_en, photoUrl:t.photo_url,
+    since:t.teaching_since, bioHy:t.bio_hy, bioNl:t.bio_nl, bioEn:t.bio_en, careerHy:t.career_hy, careerNl:t.career_nl, careerEn:t.career_en,
+    certificates: Array.isArray(t.certificates) ? t.certificates : [] }));
 }
+
+// --- Certificates: rows in the staff form; files are uploaded when the form is saved ---
+const CERT_TYPES = { "application/pdf":"pdf", "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp" };
+const CERT_MAX_MB = 10;
+let certSeq = 0;
+let editingCertUrls = [];
+function addCertRow(c = {}){
+  const box = document.getElementById("certRows");
+  if (!box) return;
+  const n = ++certSeq, row = document.createElement("div");
+  row.className = "cert-row";
+  row.dataset.url = c.url || ""; row.dataset.kind = c.kind || "";
+  row.innerHTML = `
+    <div class="field-row-3-plain" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px;">
+      <div class="field"><label for="ct_hy_${n}">Վերնագիր — ՀԱՅ</label><input id="ct_hy_${n}" data-c="title_hy" maxlength="160"></div>
+      <div class="field"><label for="ct_nl_${n}">Titel — NL</label><input id="ct_nl_${n}" data-c="title_nl" maxlength="160"></div>
+      <div class="field"><label for="ct_en_${n}">Title — EN</label><input id="ct_en_${n}" data-c="title_en" maxlength="160"></div>
+    </div>
+    <div class="cert-row-foot">
+      <div class="field" style="flex:0 1 110px;"><label for="ct_y_${n}">Տարեթիվ</label><input id="ct_y_${n}" data-c="year" type="number" inputmode="numeric" min="1940" max="2100"></div>
+      <div class="field"><label for="ct_f_${n}">${c.url ? "Փոխարինել ֆայլը" : "Ֆայլ (PDF կամ լուսանկար)"}</label><input id="ct_f_${n}" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></div>
+      ${/^https?:\/\//i.test(c.url || "") ? `<a class="btn ghost small" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">Դիտել</a>` : ""}
+      <button type="button" class="btn danger small" data-certdel>Հեռացնել</button>
+    </div>`;
+  row.querySelectorAll("[data-c]").forEach(i=>{ i.value = c[i.dataset.c] ?? ""; });
+  box.appendChild(row);
+}
+document.getElementById("addCertBtn")?.addEventListener("click", ()=>addCertRow());
+document.getElementById("certRows")?.addEventListener("click", (e)=>{ if (e.target.closest("[data-certdel]")) e.target.closest(".cert-row").remove(); });
+
+// Checks every row first, so nothing is uploaded when one of them is wrong
+async function collectCertificates(uploaded){
+  const rows = [...document.querySelectorAll("#certRows .cert-row")].map(row=>{
+    const c = { url:row.dataset.url, kind:row.dataset.kind };
+    row.querySelectorAll("[data-c]").forEach(i=>{ c[i.dataset.c] = i.value.trim() || null; });
+    c.year = c.year ? Number(c.year) : null;
+    return { c, file: row.querySelector('input[type="file"]').files[0] };
+  }).filter(({ c, file })=> c.url || file || c.title_hy || c.title_nl || c.title_en);
+  for (const { c, file } of rows){
+    if (!c.title_hy && !c.title_nl && !c.title_en) throw new Error("Գրեք յուրաքանչյուր վկայականի վերնագիրը գոնե մեկ լեզվով։");
+    if (!c.url && !file) throw new Error("Ընտրեք վկայականի ֆայլը։");
+    if (file && !CERT_TYPES[file.type]) throw new Error("Վկայականը պետք է լինի PDF, JPG, PNG կամ WebP ֆայլ։");
+    if (file && file.size > CERT_MAX_MB * 1024 * 1024) throw new Error(`Վկայականի ֆայլը չպետք է գերազանցի ${CERT_MAX_MB} ՄԲ-ը։`);
+  }
+  for (const { c, file } of rows){
+    if (!file) continue;
+    const ext = CERT_TYPES[file.type], path = `certificates/${Date.now()}_${Math.random().toString(36).slice(2, 10)}.${ext}`;
+    const { error } = await supabase.storage.from("staff").upload(path, file, { contentType:file.type });
+    if (error) throw error;
+    c.url = supabase.storage.from("staff").getPublicUrl(path).data.publicUrl;
+    c.kind = ext === "pdf" ? "pdf" : "image";
+    uploaded.push(c.url);
+  }
+  return rows.map(r=>r.c);
+}
+// Removes certificate files that no teacher entry uses any more
+async function deleteCertFiles(urls){
+  const paths = urls.map(u=>(String(u).match(/\/staff\/(certificates\/[\w.-]+)$/) || [])[1]).filter(Boolean);
+  if (!paths.length) return true;
+  const { error } = await supabase.storage.from("staff").remove(paths);
+  if (error) console.warn("Certificate files not removed:", error.message);
+  return !error;
+}
+
+let editingStaffId = null;
+const STAFF_FIELDS = { st_name:"name", st_name_latin:"nameLatin", st_role_hy:"role", st_role_nl:"roleNl", st_role_en:"roleEn", st_photoUrl:"photoUrl", st_since:"since",
+  st_bio_hy:"bioHy", st_bio_nl:"bioNl", st_bio_en:"bioEn", st_career_hy:"careerHy", st_career_nl:"careerNl", st_career_en:"careerEn" };
+function setStaffFormMode(row){
+  editingStaffId = row ? row.id : null;
+  document.getElementById("staffForm")?.reset();
+  document.getElementById("certRows")?.replaceChildren();
+  editingCertUrls = (row?.certificates || []).map(c=>c.url).filter(Boolean);
+  (row?.certificates || []).forEach(addCertRow);
+  if (row) Object.entries(STAFF_FIELDS).forEach(([id, key])=>{ document.getElementById(id).value = row[key] ?? ""; });
+  document.getElementById("staffSubmit").textContent = row ? "Պահպանել փոփոխությունը" : "Ավելացնել անձնակազմում";
+  document.getElementById("staffCancelEdit").style.display = row ? "" : "none";
+}
+document.getElementById("staffCancelEdit")?.addEventListener("click", ()=>setStaffFormMode(null));
 
 document.getElementById("staffForm")?.addEventListener("submit", async (e)=>{
   e.preventDefault();
@@ -2679,6 +2759,9 @@ document.getElementById("staffForm")?.addEventListener("submit", async (e)=>{
     msg.textContent = "Պետք է մուտք գործած լինեք և Supabase-ը կարգավորված լինի։";
     msg.classList.add("show","err"); return;
   }
+  const submitBtn = document.getElementById("staffSubmit");
+  const uploadedCerts = [];
+  submitBtn.disabled = true;
   try{
     const file = document.getElementById("st_photoFile").files[0];
     let photoUrl = document.getElementById("st_photoUrl").value.trim();
@@ -2689,21 +2772,50 @@ document.getElementById("staffForm")?.addEventListener("submit", async (e)=>{
       const { data: pub } = supabase.storage.from("staff").getPublicUrl(path);
       photoUrl = pub.publicUrl;
     }
-    const { error } = await supabase.from("staff").insert({
+    const val = (id)=>document.getElementById(id).value.trim() || null;
+    const payload = {
       name: document.getElementById("st_name").value.trim(),
       name_latin: document.getElementById("st_name_latin").value.trim() || null,
       role: document.getElementById("st_role_hy").value.trim(),
       role_nl: document.getElementById("st_role_nl").value.trim(),
       role_en: document.getElementById("st_role_en").value.trim(),
-      photo_url: photoUrl || null,
-      added_by: currentUser.email
-    });
+      photo_url: photoUrl || null
+    };
+    const profile = {
+      teaching_since: val("st_since") ? Number(val("st_since")) : null,
+      bio_hy: val("st_bio_hy"), bio_nl: val("st_bio_nl"), bio_en: val("st_bio_en"),
+      career_hy: val("st_career_hy"), career_nl: val("st_career_nl"), career_en: val("st_career_en")
+    };
+    const certificates = await collectCertificates(uploadedCerts);
+    const editing = editingStaffId;
+    const save = async (data)=> editing
+      ? supabase.from("staff").update(data).eq("id", editing).select("id")
+      : supabase.from("staff").insert({ ...data, added_by: currentUser.email }).select("id");
+    let { data: saved, error } = await save({ ...payload, ...profile, certificates });
+    // The certificates column comes from 0030_staff_certificates.sql
+    if (error && /certificates/.test(error.message)){
+      if (certificates.length) throw new Error("Նախ Supabase-ում գործարկեք 0030_staff_certificates.sql ֆայլը, հետո պահպանեք վկայականները։");
+      ({ data: saved, error } = await save({ ...payload, ...profile }));
+    }
+    // The biography columns come from 0029_staff_profiles.sql
+    if (error && /teaching_since|bio_|career_/.test(error.message) && !/check/.test(error.message)){
+      if (Object.values(profile).some(v=>v !== null)) throw new Error("Նախ Supabase-ում գործարկեք 0029_staff_profiles.sql ֆայլը, հետո պահպանեք կենսագրությունը։");
+      ({ data: saved, error } = await save(payload));
+    }
     if (error) throw error;
-    msg.textContent = "Ավելացվեց ✔ (տեսանելի է հանրային կայքում)"; msg.classList.add("show","ok");
-    e.target.reset();
+    if (editing && !saved?.length) throw new Error("Փոփոխությունը չպահպանվեց։ Միայն ադմինիստրատորը կարող է խմբագրել անձնակազմը։");
+    uploadedCerts.length = 0; // saved, so these files stay
+    const keep = new Set(certificates.map(c=>c.url));
+    const filesGone = await deleteCertFiles(editingCertUrls.filter(u=>!keep.has(u)));
+    msg.textContent = editing ? "Պահպանվեց ✔ (տեսանելի է հանրային կայքում)" : "Ավելացվեց ✔ (տեսանելի է հանրային կայքում)"; msg.classList.add("show","ok");
+    if (!filesGone) msg.textContent += " Հեռացված վկայականի ֆայլը մնացել է պահոցում. ջնջեք այն Supabase → Storage → staff → certificates բաժնից։";
+    setStaffFormMode(null);
     loadStaffAdmin();
   }catch(err){
+    await deleteCertFiles(uploadedCerts); // nothing was saved, so leave no public files behind
     msg.textContent = "Սխալ՝ " + err.message; msg.classList.add("show","err");
+  }finally{
+    submitBtn.disabled = false;
   }
 });
 
@@ -2716,15 +2828,28 @@ async function loadStaffAdmin(){
       <tr>
         <td>${escapeHtml(t.name||"")}${t.nameLatin ? ` <button type="button" class="helper" data-showinfo="${escapeHtml(t.nameLatin)}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🔤</button>` : ""}</td>
         <td>${escapeHtml(t.role||"")}${(t.roleNl || t.roleEn) ? ` <button type="button" class="helper" data-showinfo="NL: ${escapeHtml(t.roleNl||"—")} · EN: ${escapeHtml(t.roleEn||"—")}" style="cursor:pointer; background:none; border:none; padding:0; font-size:inherit;">🌐</button>` : ""}</td>
-        <td><button class="btn danger small" data-delstaff="${t.id}">Ջնջել</button></td>
-      </tr>`).join("") : `<tr><td colspan="3">Անձնակազմի ցանկը դատարկ է։</td></tr>`;
+        <td>${(t.bioHy||t.bioNl||t.bioEn||t.careerHy||t.careerNl||t.careerEn) ? "📖 Լրացված է" : "—"}${t.certificates.length ? ` · 📜 ${t.certificates.length}` : ""}</td>
+        <td><button class="btn blue small" data-editstaff="${t.id}">Խմբագրել</button> <button class="btn danger small" data-delstaff="${t.id}">Ջնջել</button></td>
+      </tr>`).join("") : `<tr><td colspan="4">Անձնակազմի ցանկը դատարկ է։</td></tr>`;
     body.querySelectorAll("[data-showinfo]").forEach(b=>{
       b.addEventListener("click", ()=> alert(b.dataset.showinfo));
+    });
+    body.querySelectorAll("[data-editstaff]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const row = rows.find(t=>String(t.id) === b.dataset.editstaff);
+        if (!row) return;
+        setStaffFormMode(row);
+        document.getElementById("staffMsg").className = "form-msg";
+        document.getElementById("staffForm").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
     });
     body.querySelectorAll("[data-delstaff]").forEach(b=>{
       b.addEventListener("click", async ()=>{
         if (!confirm("Ջնջե՞լ այս անձնակազմի անդամին։")) return;
-        await supabase.from("staff").delete().eq("id", b.dataset.delstaff);
+        const { error: delErr } = await supabase.from("staff").delete().eq("id", b.dataset.delstaff);
+        if (delErr){ alert("Սխալ՝ " + delErr.message); return; }
+        await deleteCertFiles((rows.find(t=>String(t.id) === b.dataset.delstaff)?.certificates || []).map(c=>c.url));
+        if (String(editingStaffId) === b.dataset.delstaff) setStaffFormMode(null);
         loadStaffAdmin();
       });
     });

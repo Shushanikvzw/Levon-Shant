@@ -428,6 +428,41 @@ section.alt{background:var(--paper-dim);}
 .staff-body h3{font-size:.95rem; margin:0 0 4px;}
 .staff-body p{margin:0; font-size:.8rem; color:var(--ink-soft); line-height:1.4;}
 .staff-card .del-btn{margin-top:8px;}
+/* Teacher biography: extra line and button on the card, plus the pop-up */
+.staff-since{font-weight:600; color:var(--blue) !important; margin-top:6px !important;}
+.staff-card.has-profile{cursor:pointer; transition:transform .15s ease;}
+.staff-card.has-profile:hover{transform:translateY(-3px);}
+.staff-more{margin-top:12px;}
+.staff-detail-head{display:grid; grid-template-columns:170px minmax(0,1fr); gap:24px; align-items:center; margin-bottom:22px; padding-right:34px;}
+.staff-detail-head .staff-photo{border-radius:14px;}
+.staff-detail-head h2{margin:0 0 6px;}
+.staff-detail-role{margin:0; color:var(--ink-soft);}
+#staffDetailBody h3{margin:22px 0 8px; font-size:1.1rem;}
+#staffDetailBody div[lang] p{margin:0 0 12px; line-height:1.7;}
+.staff-career{list-style:none; margin:0; padding:0;}
+.staff-career li{display:grid; grid-template-columns:130px minmax(0,1fr); gap:4px 16px; padding:11px 0; border-top:1px solid var(--line); line-height:1.5;}
+.staff-career li span:only-child{grid-column:1 / -1;}
+.staff-career strong{color:var(--blue);}
+.staff-certs{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px;}
+.staff-certs a{display:block; height:100%; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; color:var(--ink);}
+.staff-certs a:hover{border-color:var(--blue);}
+.cert-pic{display:flex; align-items:center; justify-content:center; height:120px; background:var(--paper-dim);}
+.cert-pic img{width:100%; height:100%; object-fit:contain;}
+.cert-pic b{font-size:1.3rem; color:#fff; background:var(--pomegranate); border-radius:8px; padding:14px 12px;}
+.cert-title{display:block; padding:10px 12px 0; font-size:.88rem; font-weight:600; line-height:1.4;}
+.cert-year{display:block; padding:2px 12px 0; font-size:.82rem; color:var(--ink-soft);}
+.staff-certs a>:last-child{padding-bottom:12px;}
+.cert-row{border:1.5px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px;}
+.cert-row input{width:100%; min-width:0; box-sizing:border-box;}
+#certRows{min-width:0;}
+.cert-row-foot{display:flex; flex-wrap:wrap; align-items:end; gap:12px;}
+.cert-row-foot .field{flex:1 1 180px;}
+@media (max-width:520px){.staff-certs{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}}
+@media (max-width:520px){
+  .staff-detail-head{grid-template-columns:104px minmax(0,1fr); gap:14px;}
+  .staff-detail-head h2{font-size:1.25rem;}
+  .staff-career li{grid-template-columns:minmax(0,1fr);}
+}
 
 /* Classes & groups list */
 .classes-list{

@@ -1859,7 +1859,9 @@ async function fetchStaff(){
   if (!SUPABASE_READY) return demoStaff;
   const { data, error } = await supabase.from("staff").select("*").order("created_at");
   if (error){ console.warn(error.message); return []; }
-  return (data || []).map(t=>({ id:t.id, name:t.name, nameLatin:t.name_latin, role:t.role, roleNl:t.role_nl, roleEn:t.role_en, photoUrl:t.photo_url }));
+  return (data || []).map(t=>({ id:t.id, name:t.name, nameLatin:t.name_latin, role:t.role, roleNl:t.role_nl, roleEn:t.role_en, photoUrl:t.photo_url,
+    since:t.teaching_since, bioHy:t.bio_hy, bioNl:t.bio_nl, bioEn:t.bio_en, careerHy:t.career_hy, careerNl:t.career_nl, careerEn:t.career_en,
+    certificates: Array.isArray(t.certificates) ? t.certificates : [] }));
 }
 
 function staffRole(t, lang){
@@ -1877,21 +1879,100 @@ function staffInitials(name){
   return (name||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 }
 
+// Biography / career in the visitor's language, or the first language that is filled in.
+// Returns the text together with its language, so screen readers pronounce it correctly.
+function staffText(t, kind, lang){
+  const order = [lang, "hy", "nl", "en"];
+  for (const l of order){
+    const text = (t[kind + l[0].toUpperCase() + l.slice(1)] || "").trim();
+    if (text) return { text, lang:l };
+  }
+  return null;
+}
+function staffSince(t, lang){
+  if (!t.since) return "";
+  return lang === "nl" ? `Geeft les sinds ${t.since}` : lang === "en" ? `Teaching since ${t.since}` : `Դասավանդում է ${t.since} թվականից`;
+}
+
+function staffCertificates(t){
+  return (t.certificates || []).filter(c=>c && /^https?:\/\//i.test(c.url || ""));
+}
+function certificatesHTML(t){
+  const list = staffCertificates(t);
+  if (!list.length) return "";
+  const open = pickLang({hy:"Բացել նոր պատուհանում", nl:"Openen in een nieuw venster", en:"Open in a new window"});
+  return `<h3>${pickLang({hy:"Վկայականներ", nl:"Certificaten", en:"Certificates"})}</h3><ul class="staff-certs">${list.map(c=>{
+    const title = c["title_" + currentLang] || c.title_hy || c.title_nl || c.title_en || pickLang({hy:"Վկայական", nl:"Certificaat", en:"Certificate"});
+    return `<li><a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" title="${open}">
+      <span class="cert-pic">${c.kind === "pdf" ? `<b>PDF</b>` : `<img src="${escapeHtml(c.url)}" alt="" loading="lazy">`}</span>
+      <span class="cert-title">${escapeHtml(title)}</span>${c.year ? `<span class="cert-year">${escapeHtml(String(c.year))}</span>` : ""}</a></li>`;
+  }).join("")}</ul>`;
+}
+
+let staffRows = [];
+let staffOpener = null;
+function openStaffDetail(t, opener){
+  const backdrop = document.getElementById("staffDetailBackdrop");
+  const body = document.getElementById("staffDetailBody");
+  if (!backdrop || !body || !t) return;
+  const name = staffName(t, currentLang), since = staffSince(t, currentLang);
+  const bio = staffText(t, "bio", currentLang), career = staffText(t, "career", currentLang);
+  // One career step per line. "1998–2005: Teacher at …" shows the years in front.
+  const steps = career ? career.text.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m = l.match(/^(\d{4}(?:\s*[–—-]\s*(?:\d{4}|[^\s:|]{1,14}))?)\s*[:|]\s*(.+)$/);
+    return m ? `<li><strong>${escapeHtml(m[1])}</strong><span>${escapeHtml(m[2])}</span></li>` : `<li><span>${escapeHtml(l)}</span></li>`;
+  }).join("") : "";
+  body.innerHTML = `
+    <div class="staff-detail-head">
+      <div class="staff-photo${t.photoUrl ? "" : " placeholder"}">${t.photoUrl ? `<img src="${escapeHtml(t.photoUrl)}" alt="${escapeHtml(name)}">` : escapeHtml(staffInitials(name))}</div>
+      <div>
+        <h2 id="staffDetailName">${escapeHtml(name)}</h2>
+        <p class="staff-detail-role">${escapeHtml(staffRole(t, currentLang))}</p>
+        ${since ? `<p class="staff-since">${since}</p>` : ""}
+      </div>
+    </div>
+    ${bio ? `<h3>${pickLang({hy:"Կենսագրություն", nl:"Biografie", en:"Biography"})}</h3><div lang="${bio.lang}">${bio.text.split(/\n+/).map(p=>`<p>${escapeHtml(p)}</p>`).join("")}</div>` : ""}
+    ${steps ? `<h3>${pickLang({hy:"Մասնագիտական ուղի", nl:"Loopbaan", en:"Professional career"})}</h3><ol class="staff-career" lang="${career.lang}">${steps}</ol>` : ""}
+    ${certificatesHTML(t)}`;
+  staffOpener = opener || null;
+  backdrop.classList.add("open");
+  backdrop.querySelector(".modal").scrollTop = 0;
+  document.getElementById("closeStaffDetail")?.focus();
+}
+function closeStaffDetail(){
+  const backdrop = document.getElementById("staffDetailBackdrop");
+  if (!backdrop?.classList.contains("open")) return;
+  backdrop.classList.remove("open");
+  staffOpener?.focus();
+}
+document.getElementById("closeStaffDetail")?.addEventListener("click", closeStaffDetail);
+document.getElementById("staffDetailBackdrop")?.addEventListener("click", (e)=>{ if (e.target.id === "staffDetailBackdrop") closeStaffDetail(); });
+document.addEventListener("keydown", (e)=>{ if (e.key === "Escape") closeStaffDetail(); });
+document.getElementById("staffGrid")?.addEventListener("click", (e)=>{
+  const card = e.target.closest(".staff-card.has-profile");
+  if (card) openStaffDetail(staffRows.find(t=>String(t.id) === card.dataset.staff), card.querySelector(".staff-more"));
+});
+
 async function loadStaff(){
   const el = document.getElementById("staffGrid");
   if (!el) return;
   try{
     const rows = await fetchStaff();
+    staffRows = rows;
     el.innerHTML = rows.length ? rows.map(t=>{
       const displayName = staffName(t, currentLang);
+      const since = staffSince(t, currentLang);
+      const hasProfile = !!(staffText(t, "bio", currentLang) || staffText(t, "career", currentLang) || staffCertificates(t).length);
       return `
-      <div class="staff-card">
+      <div class="staff-card${hasProfile ? " has-profile" : ""}" data-staff="${escapeHtml(String(t.id))}">
         <div class="staff-photo${t.photoUrl ? "" : " placeholder"}">
           ${t.photoUrl ? `<img src="${t.photoUrl}" alt="${escapeHtml(displayName)}">` : staffInitials(displayName)}
         </div>
         <div class="staff-body">
           <h3>${escapeHtml(displayName)}</h3>
           <p>${escapeHtml(staffRole(t, currentLang))}</p>
+          ${since ? `<p class="staff-since">${since}</p>` : ""}
+          ${hasProfile ? `<button type="button" class="btn ghost small staff-more" aria-label="${escapeHtml(pickLang({hy:"Կենսագրություն", nl:"Biografie", en:"Biography"}) + ": " + displayName)}">${pickLang({hy:"Կենսագրություն", nl:"Biografie", en:"Biography"})}</button>` : ""}
         </div>
       </div>`;
     }).join("") : `<div class="empty-state">${pickLang({hy:"Անձնակազմի տվյալները դեռ լրացված չեն։", nl:"De personeelsgegevens zijn nog niet ingevuld.", en:"Staff details haven't been filled in yet."})}</div>`;

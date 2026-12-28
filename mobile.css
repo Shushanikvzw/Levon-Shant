@@ -51,6 +51,7 @@
   .staff-body{padding:10px 8px 12px;}
   .staff-body h3{font-size:.92rem; line-height:1.3;}
   .staff-body p{font-size:.8rem;}
+  .staff-more{padding:8px 10px; font-size:.82rem; min-height:44px;}
   .classes-list{gap:8px;}
   .classes-list li{padding:10px 14px;}
 
@@ -75,17 +76,17 @@
   .password-toggle-btn{min-width:42px; min-height:42px;}
   .modal-close{min-width:44px; min-height:44px;}
 
-  /* Staff area: each wish becomes a card, so Approve and Delete are always visible */
-  .table-wrap:has(#wishesBody)::after{display:none;}
-  .table-wrap:has(#wishesBody) table{display:block;}
-  .table-wrap:has(#wishesBody) thead{display:none;}
-  #wishesBody{display:block;}
-  #wishesBody tr{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px; border-bottom:1px solid var(--line);}
-  #wishesBody td{display:block; padding:0; border:0; font-size:.9rem;}
-  #wishesBody td:first-child{flex:1 1 100%; min-width:0 !important; font-size:1.05rem; font-weight:600;}
-  #wishesBody td:nth-child(2){overflow-wrap:anywhere; white-space:normal;}
-  #wishesBody td:last-child:not(:first-child){flex:1 1 100%; display:flex; gap:10px; margin-top:6px;}
-  #wishesBody td:last-child:not(:first-child) .btn{flex:1; justify-content:center; min-height:46px;}
+  /* Staff area: each wish and teacher becomes a card, so the buttons are always visible */
+  .table-wrap:has(#wishesBody,#staffAdminBody)::after{display:none;}
+  .table-wrap:has(#wishesBody,#staffAdminBody) table{display:block;}
+  .table-wrap:has(#wishesBody,#staffAdminBody) thead{display:none;}
+  :is(#wishesBody,#staffAdminBody){display:block;}
+  :is(#wishesBody,#staffAdminBody) tr{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px; border-bottom:1px solid var(--line);}
+  :is(#wishesBody,#staffAdminBody) td{display:block; padding:0; border:0; font-size:.9rem;}
+  :is(#wishesBody,#staffAdminBody) td:first-child{flex:1 1 100%; min-width:0 !important; font-size:1.05rem; font-weight:600;}
+  :is(#wishesBody,#staffAdminBody) td:nth-child(2){overflow-wrap:anywhere; white-space:normal;}
+  :is(#wishesBody,#staffAdminBody) td:last-child:not(:first-child){flex:1 1 100%; display:flex; gap:10px; margin-top:6px;}
+  :is(#wishesBody,#staffAdminBody) td:last-child:not(:first-child) .btn{flex:1; justify-content:center; min-height:46px;}
 }
 
 @media (max-width:370px){
