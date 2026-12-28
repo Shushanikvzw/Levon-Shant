@@ -859,7 +859,7 @@ async function sharePage(key, id){
   if (!/^https?:$/.test(location.protocol)) return "";
   const lang = currentLang === "hy" ? "" : `-${currentLang}`;
   const url = new URL(`share/${key}-${id}${lang}.html`, location.origin + location.pathname.replace(/[^/]*$/, "")).href;
-  try{ const r = await fetch(url, { method:"HEAD", cache:"no-store" }); return r.ok ? url : ""; }catch(err){ return ""; }
+  try{ const r = await fetch(url, { method:"HEAD", cache:"no-store", signal:AbortSignal.timeout?.(3000) }); return r.ok ? url : ""; }catch(err){ return ""; }
 }
 // The poster itself, to send along from a phone
 async function sharePicture(src, title){
@@ -873,7 +873,8 @@ async function sharePicture(src, title){
 }
 async function openShare({ key, id, title, date, image }){
   shareOpener = document.activeElement;
-  const url = (await sharePage(key, id)) || itemLink(key, id);
+  const preview = await sharePage(key, id);
+  const url = preview || itemLink(key, id);
   const backdrop = document.getElementById("shareBackdrop");
   const body = document.getElementById("shareBody");
   if (!backdrop || !body) return;
@@ -896,7 +897,19 @@ async function openShare({ key, id, title, date, image }){
     <label for="shareUrl">${pickLang({hy:"Հղում", nl:"Link", en:"Link"})}</label>
     <div class="share-copy"><input id="shareUrl" readonly value="${escapeHtml(url)}"><button type="button" class="btn blue" id="shareCopy">${pickLang({hy:"Պատճենել", nl:"Kopiëren", en:"Copy"})}</button></div>
     <p class="share-done" role="status"></p>`;
-  sharePicture(image, title).then(file=>{
+  // Phones: straight into the WhatsApp app. A new tab does nothing in the browsers built into other apps.
+  if (matchMedia("(pointer: coarse)").matches) body.querySelector(".share-grid a").addEventListener("click", (e)=>{
+    e.preventDefault();
+    const web = e.currentTarget.href;
+    let left = false;
+    const gone = ()=>{ left = true; };
+    document.addEventListener("visibilitychange", gone, { once:true });
+    window.addEventListener("blur", gone, { once:true });
+    location.href = `whatsapp://send?text=${both}`;
+    setTimeout(()=>{ if (!left && !document.hidden) location.href = web; }, 1800); // no app: WhatsApp's own web page
+  });
+  // The link already shows the picture once its page exists; until then the poster can be sent along
+  if (!preview) sharePicture(image, title).then(file=>{
     const btn = body.querySelector("#sharePic");
     if (!file || !btn) return;
     btn.hidden = false;
@@ -934,7 +947,7 @@ document.addEventListener("keydown", (e)=>{
   if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopImmediatePropagation();
 }, true);
 
-const sharePost = (post)=> openShare({ key:linkKeyFor(post), id:post.id, title:postTitle(post, currentLang), date:post.date || "", image:!post.media_type || post.media_type === "image" ? post.media_url : "" });
+const sharePost = (post)=> openShare({ key:linkKeyFor(post), id:post.id, title:postTitle(post, currentLang), date:post.type === "event" ? post.date || "" : "", image:!post.media_type || post.media_type === "image" ? post.media_url : "" });
 const shareAlbum = (album)=> openShare({ key:"album", id:album.id, title:albumText(album, "title", currentLang), date:album.event_date || "", image:(album.media || []).find(m=>m.type === "image")?.url });
 const shareButtonHTML = (label)=> `<button type="button" class="share-btn" data-share aria-label="${escapeHtml(pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"}) + ": " + label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.600 10.800 15.400 6.900M8.600 13.200l6.800 3.900" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="5.500" r="3" fill="currentColor"/><circle cx="18" cy="18.500" r="3" fill="currentColor"/></svg>${pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"})}</button>`;
 
@@ -2268,6 +2281,7 @@ document.getElementById("yearCalNext")?.addEventListener("click", ()=>{
   loadYearCalDisplay();
 });
 
+const YEAR_CAL_VISIBLE = 5; // titles per month before "Show more"
 async function loadYearCalDisplay(){
   const listEl = document.getElementById("yearCalList");
   const imgWrap = document.getElementById("yearCalImageWrap");
@@ -2291,14 +2305,15 @@ async function loadYearCalDisplay(){
         const monthLabel = MONTH_NAME[currentLang][m];
         const bg = YEAR_CAL_MONTH_COLORS[m];
         const body = list.length
-          ? list.map(e=>`
-              <div class="year-cal-entry${e.source === 'post' ? ' clickable' : ''}" ${e.source === 'post' ? `data-post-id="${e.id}"` : ''}>
+          ? list.map((e, i)=>{
+              // Only the title: an event opens its own window, a holiday unfolds its explanation
+              const notes = e.source === "post" ? "" : yearCalNotes(e, currentLang);
+              const attrs = e.source === "post" ? `data-post-id="${escapeHtml(String(e.id))}" aria-haspopup="dialog"` : notes ? `aria-expanded="false"` : "disabled";
+              return `<button type="button" class="year-cal-entry${i >= YEAR_CAL_VISIBLE ? " more" : ""}" ${attrs}>
                 <span class="year-cal-day">${dayNum(e.start)}${e.end && e.end !== e.start ? "–"+dayNum(e.end) : ""}</span>
-                <div class="year-cal-entry-text">
-                  <h4>${escapeHtml(yearCalLabel(e, currentLang))}</h4>
-                  ${yearCalNotes(e, currentLang) ? `<p>${escapeHtml(yearCalNotes(e, currentLang))}</p>` : ""}
-                </div>
-              </div>`).join("")
+                <span class="year-cal-entry-text"><strong>${escapeHtml(yearCalLabel(e, currentLang))}</strong>${notes ? `<span class="year-cal-notes" hidden>${escapeHtml(notes)}</span>` : ""}</span>
+              </button>`;
+            }).join("") + (list.length > YEAR_CAL_VISIBLE ? `<button type="button" class="year-cal-more">${pickLang({hy:`Ցույց տալ ևս ${list.length - YEAR_CAL_VISIBLE}-ը`, nl:`Nog ${list.length - YEAR_CAL_VISIBLE} tonen`, en:`Show ${list.length - YEAR_CAL_VISIBLE} more`})}</button>` : "")
           : `<div class="year-cal-month-empty">${pickLang({hy:"Դեռ ոչինչ", nl:"Geen items", en:"Nothing yet"})}</div>`;
         return `<div class="year-cal-month">
           <div class="year-cal-month-head" style="background:${bg};">${monthLabel}</div>
@@ -2306,11 +2321,25 @@ async function loadYearCalDisplay(){
         </div>`;
       }).join("");
 
-      listEl.querySelectorAll(".year-cal-entry.clickable").forEach(item=>{
+      listEl.querySelectorAll(".year-cal-entry").forEach(item=>{
         item.addEventListener("click", async ()=>{
+          const notes = item.querySelector(".year-cal-notes");
+          if (notes){
+            notes.hidden = !notes.hidden;
+            item.setAttribute("aria-expanded", String(!notes.hidden));
+            return;
+          }
           if (!allKnownPosts.length) allKnownPosts = await fetchPosts();
           const post = allKnownPosts.find(p=>String(p.id) === item.dataset.postId);
           if (post) openPostDetail(post);
+        });
+      });
+      listEl.querySelectorAll(".year-cal-more").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const month = btn.parentElement;
+          month.classList.add("all");
+          btn.remove();
+          month.querySelector(".year-cal-entry.more")?.focus();
         });
       });
 
