@@ -28,7 +28,7 @@
       feast: "Շնորհավոր Նոր Տարի\nև Սուրբ Ծնունդ", newyear: "Շնորհավոր Նոր Տարի", winter: "Ձմեռը մեր դպրոցում",
       title: "Հայկական ձմեռային տոներ", lede: "Նոր տարվա սեղանից մինչև Տրնդեզի խարույկը՝ չորս տոն, որոնցով հայ ընտանիքները սերնդեսերունդ լուսավորում են ձմեռը։",
       today: "Այսօր է", past: "Այս ձմեռ արդեն նշել ենք", left: n => n === 1 ? "Վաղը" : `Մնացել է ${n} օր`,
-      stop: "Կանգնեցնել ձյունը", start: "Թող ձյուն գա",
+      stop: "Կանգնեցնել ձյունը", start: "Թող ձյուն գա", stopAll: "Դադարեցնել շարժումը", startAll: "Միացնել շարժումը",
       days: [
         ["1 հունվարի", "Նոր Տարի", "Տարեմուտին ամբողջ ընտանիքը հավաքվում է տոնական սեղանի շուրջ։ Սեղանին գաթա է, չրեր, ընկույզ և նուռ՝ առատության խորհրդանիշը, իսկ երեխաներն անհամբեր սպասում են Ձմեռ Պապին և Ձյունանուշին։"],
         ["6 հունվարի", "Սուրբ Ծնունդ և Աստվածահայտնություն", "Հայ Առաքելական Եկեղեցին նույն օրն է տոնում Հիսուս Քրիստոսի Ծնունդն ու Մկրտությունը։ Պատարագից հետո կատարվում է Ջրօրհնեքի արարողությունը, և մարդիկ միմյանց ողջունում են տոնի ավետիսով։", ["Քրիստոս ծնավ և հայտնեցավ", "Ձեզ և մեզ մեծ ավետիս"]],
@@ -40,7 +40,7 @@
       feast: "Gelukkig Nieuwjaar en Zalig Kerstfeest", newyear: "Gelukkig Nieuwjaar", winter: "Winter op onze school",
       title: "Armeense winterfeesten", lede: "Van de nieuwjaarstafel tot het vuur van Trndez: vier feesten waarmee Armeense families al generaties lang licht brengen in de winter.",
       today: "Vandaag", past: "Deze winter al gevierd", left: n => n === 1 ? "Morgen" : `Nog ${n} dagen`,
-      stop: "Sneeuw stoppen", start: "Laat het sneeuwen",
+      stop: "Sneeuw stoppen", start: "Laat het sneeuwen", stopAll: "Animatie stoppen", startAll: "Animatie starten",
       days: [
         ["1 januari", "Nieuwjaar", "De hele familie komt samen rond de feesttafel, met gata, gedroogd fruit, noten en granaatappel, het symbool van overvloed. De kinderen kijken uit naar Dzmer Pap (Grootvader Winter) en Dzyunanush, het Sneeuwmeisje."],
         ["6 januari", "Kerstmis en Openbaring", "De Armeens-Apostolische Kerk viert de geboorte en de doop van Jezus Christus op dezelfde dag. Na de liturgie volgt de waterwijding, en mensen begroeten elkaar met de blijde boodschap van het feest.", ["Christus is geboren en geopenbaard", "Een blijde boodschap voor u en voor ons"]],
@@ -52,7 +52,7 @@
       feast: "Happy New Year and Merry Christmas", newyear: "Happy New Year", winter: "Winter at our school",
       title: "Armenian winter holidays", lede: "From the New Year table to the Trndez bonfire: four holidays that have lit up the winter for Armenian families for generations.",
       today: "Today", past: "Already celebrated this winter", left: n => n === 1 ? "Tomorrow" : `${n} days to go`,
-      stop: "Stop the snow", start: "Let it snow",
+      stop: "Stop the snow", start: "Let it snow", stopAll: "Stop the animation", startAll: "Start the animation",
       days: [
         ["1 January", "New Year", "The whole family gathers around the festive table, set with gata, dried fruit, nuts and pomegranate, the symbol of abundance. Children wait eagerly for Dzmer Pap (Grandfather Winter) and Dzyunanush, the Snow Maiden."],
         ["6 January", "Christmas and Theophany", "The Armenian Apostolic Church celebrates the birth and the baptism of Jesus Christ on the same day. After the liturgy comes the Blessing of Water, and people greet one another with the good news of the feast.", ["Christ is born and revealed", "Good tidings to you and to us"]],
@@ -66,7 +66,10 @@
   /* ---------- drawings ---------- */
   const pom = (x, y, r = 13) => `<g transform="translate(${x} ${y}) scale(${r / 13})"><path d="M-5-11-7-19-2-15 0-20 2-15 7-19 5-11Z" fill="#8E1B30"/><circle r="13" fill="#C4304A"/><path d="M4-12A13 13 0 0 1-3 13 17 17 0 0 0 4-12Z" fill="#8E1B30"/><circle cx="-5" cy="-4" r="3" fill="#F08A93"/></g>`;
   const BULBS = ["#FFD56B", "#FF6B6B", "#FFF3D1", "#6FE0B5", "#7CC4FF", "#FF9CCB"];
-  const light = (x, y, i) => `<g class="w-bulb" data-c="${i % 6}" style="--c:${BULBS[i % 6]};--d:${(-i * .37).toFixed(2)}s;--w:${((y - 700) / 190).toFixed(2)}s"><circle class="halo" cx="${x}" cy="${y}" r="11"/><circle class="core" cx="${x}" cy="${y}" r="4.6"/></g>`;
+  /* A fairy light: soft glow, coloured glass and a bright filament. --g points to the glow gradient of its colour. */
+  const bulbStyle = c => `--c:${BULBS[c]};--g:url(#wb${c})`;
+  const light = (x, y, i) => `<g class="w-bulb" data-c="${i % 6}" style="${bulbStyle(i % 6)};--d:${(-i * .37).toFixed(2)}s;--w:${((y - 700) / 190).toFixed(2)}s"><circle class="halo" cx="${x}" cy="${y}" r="${15 + i % 3 * 2}"/><circle class="core" cx="${x}" cy="${y}" r="2.9"/><circle class="hot" cx="${x}" cy="${y}" r="1.5"/><circle cx="${x}" cy="${y}" r="8" fill="transparent"/></g>`;
+  const GLOWS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${BULBS.map((c, i) => `<radialGradient id="wb${i}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".14" stop-color="${c}" stop-opacity=".85"/><stop offset=".42" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("")}${window.winterOrnamentDefs || ""}<radialGradient id="wStar"><stop offset="0" stop-color="#FFF1C2" stop-opacity=".9"/><stop offset=".35" stop-color="#FFD56B" stop-opacity=".35"/><stop offset="1" stop-color="#FFD56B" stop-opacity="0"/></radialGradient></defs></svg>`;
   const fir = (x, y, s, a, b) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5-14h10V4H-5Z" fill="#3A2A25"/><path d="M0-150Q14-112 34-98 22-96 18-96 30-68 50-52 36-48 26-50 40-26 62-12 0 4-62-12-40-26-26-50-36-48-50-52-30-68-18-96-22-96-34-98-14-112 0-150Z" fill="${a}"/><path d="M0-150Q-14-112-34-98-20-98-8-108-4-128 0-150ZM-18-96Q-30-68-50-52-28-52-12-66-14-82-18-96ZM-26-50Q-40-26-62-12-34-10-14-24-20-38-26-50Z" fill="${b}"/></g>`;
   const gable = (x, w, h, fill, side) => { // Flemish stepped-gable house, base at y=650
     const s = w / 8, t = 650 - h; let d = `M${x} 650V${t}`, snow = "";
@@ -89,14 +92,31 @@
      <path d="M1030 526v-20q5-9 10 0v20ZM1046 526v-20q5-9 10 0v20ZM1064 526v-20q4-8 8 0v20Z" fill="#FFCB66"/><path d="M1036 650v-42q14-22 28 0v42Z" fill="#FFCB66"/><path d="M1000 610v-24q5-8 10 0v24ZM1096 610v-24q5-8 10 0v24Z" fill="#FFCB66"/>`;
 
   /* The same tree is drawn in the opening picture and in the wish tree section. */
-  const TREE = `<path d="M1236 640h36v46h-36Z" fill="#4A2F28"/><path d="M1258 640h14v46h-14Z" fill="#33201C"/>
-<path d="M1254 226Q1274 300 1312 338 1296 344 1284 342 1308 400 1350 436 1330 444 1312 440 1336 496 1384 540 1360 550 1338 546 1362 598 1412 640 1254 684 1096 640 1146 598 1170 546 1148 550 1124 540 1172 496 1196 440 1178 444 1158 436 1200 400 1224 342 1212 344 1196 338 1234 300 1254 226Z" fill="#1C5C50"/>
-<path d="M1254 226Q1274 300 1312 338 1296 344 1284 342 1308 400 1350 436 1330 444 1312 440 1336 496 1384 540 1360 550 1338 546 1362 598 1412 640 1350 658 1296 660 1310 440 1254 226Z" fill="#123F3B"/>
-<path d="M1254 226Q1234 300 1196 338 1222 338 1240 318 1250 270 1254 226ZM1224 342Q1200 400 1158 436 1188 436 1210 414 1222 380 1224 342ZM1196 440Q1172 496 1124 540 1156 542 1180 518 1194 480 1196 440ZM1170 546Q1146 598 1096 640 1134 644 1160 618 1170 580 1170 546Z" fill="#F3F8F7"/>
-<g fill="none" stroke="#E9C46A" stroke-width="3"><path d="M1208 366Q1256 380 1296 340M1176 462Q1256 480 1330 424M1144 568Q1260 592 1362 520"/></g>
-`;
-  const STAR = `<path d="M1254 178l9 27 28-9-19 22 25 16-30 1-3 30-13-26-26 15 14-26-27-12 29-4Z" fill="#FFD56B"/><path d="M1254 178l9 27 28-9-19 22 25 16-30 1-3 30-10-46Z" fill="#E5A93A"/>`;
-  const LIGHTS = [[1236, 320], [1272, 352], [1212, 372], [1290, 414], [1240, 428], [1190, 446], [1318, 480], [1262, 500], [1196, 520], [1340, 556], [1282, 578], [1216, 590], [1156, 570], [1262, 268], [1238, 300], [1296, 516], [1326, 632], [1224, 636], [1140, 624], [1376, 622], [1292, 622]].map((l, i) => light(...l, i)).join("");
+  /* The fir itself is a picture, winter-tree.webp. The dark shape under it is the clickable area,
+     and what visitors still see if the picture cannot load. */
+  const PIC = name => window.WINTER_IMG?.[name] || name, IMG = PIC("winter-tree.webp");
+  const halfAt = y => 2 + 151 * Math.max(0, (y - 236) / 406) ** .95; // half the tree's width at height y
+  const TREE = `<path d="M1240 610h28l6 78h-40Z" fill="#3A2A22"/><path d="M1254 240 1380 632Q1254 662 1128 632Z" fill="#0B2A20"/><image href="${IMG}" x="1064" y="160" width="380" height="560"/><path d="M1254 232 1412 646Q1254 676 1096 646Z" fill="transparent"/>`;
+  const STAR = (() => {
+    const pt = (a, q) => [1254 + q * Math.sin(a), 212 - q * Math.cos(a)].map(v => v.toFixed(1)).join(" ");
+    let f = ""; // ten facets, alternately in light and shadow
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566, o = pt(a, 34), l = pt(a - .6283, 14), n = pt(a + .6283, 14); f += `<path d="M1254 212 ${l} ${o}Z" fill="${["#FFE9A8", "#FFE08A", "#E9B545", "#F3C557", "#FFF0BF"][k]}"/><path d="M1254 212 ${n} ${o}Z" fill="${["#E0A636", "#C98B22", "#A96F16", "#C98B22", "#E8B344"][k]}"/>`; }
+    return `<g pointer-events="none"><circle class="w-starglow" cx="1254" cy="212" r="74" fill="url(#wStar)"/>${f}<circle cx="1254" cy="212" r="3" fill="#FFF8E0"/></g>`;
+  })();
+  /* Strings of lights wound around the tree: each turn hangs a little and slopes to one side */
+  const LIGHTS = (() => {
+    let wire = "", bulbs = "", n = 0;
+    [284, 326, 372, 420, 470, 522, 574, 622].forEach((y, k) => {
+      const w = halfAt(y) * .93, y1 = y - 7, y2 = y + 9, sag = 10 + w * .12;
+      wire += `M${(1254 - w).toFixed(1)} ${y1}Q1254 ${(y + sag * 2).toFixed(1)} ${(1254 + w).toFixed(1)} ${y2}`;
+      const m = Math.max(2, Math.round(w * 2 / 34));
+      for (let i = 0; i < m; i++) {
+        const t = (i + .5 + (k % 2 ? .18 : -.18)) / m, u = 1 - t, jx = (n * 53 % 7) - 3, jy = (n * 37 % 9) - 4;
+        bulbs += light(+(u * u * (1254 - w) + 2 * u * t * 1254 + t * t * (1254 + w) + jx).toFixed(1), +(u * u * y1 + 2 * u * t * (y + sag * 2) + t * t * y2 + jy).toFixed(1), n++);
+      }
+    });
+    return `<path d="${wire}" fill="none" stroke="#04120E" stroke-opacity=".55" stroke-width="1.3" pointer-events="none"/>${bulbs}`;
+  })();
 
   const scene = () => {
     let stars = "";
@@ -117,7 +137,7 @@ ${tower()}${gable(820, 58, 104, "#B4443F", "#86302F")}${gable(880, 50, 80, "#D9A
 ${fir(1400, 670, 1, "#153F43", "#DCEBEA")}
 <path d="M0 690Q200 640 420 668T860 646 1440 652V760H0Z" fill="#BBD3D6"/>
 <ellipse cx="1262" cy="684" rx="170" ry="16" fill="#8FB0B6"/>
-<g class="w-herotree">${TREE}${P.map(p => pom(...p)).join("")}${LIGHTS}<path d="M1254 178l9 27 28-9-19 22 25 16-30 1-3 30-13-26-26 15 14-26-27-12 29-4Z" fill="#FFD56B"/><path d="M1254 178l9 27 28-9-19 22 25 16-30 1-3 30-10-46Z" fill="#E5A93A"/><g class="w-herowishes"></g></g>
+<g class="w-herotree">${TREE}${P.map(([x, y], i) => window.winterOrnament ? `<g transform="translate(${x} ${y}) scale(.86)">${window.winterOrnament(["pomegranate", "star", "ball", "heart", "bell"][i % 5], ["red", "blue", "red", "gold", "white", "red", "gold", "pink", "red", "blue"][i % 10])}</g>` : pom(x, y)).join("")}${LIGHTS}${STAR}<g class="w-herowishes"></g></g>
 <path d="M1130 668h52v36h-52Z" fill="#C4304A"/><path d="M1168 668h14v36h-14Z" fill="#8E1B30"/><path d="M1148 668h8v36h-8Z" fill="#FFE3A3"/><path d="M1152 668q-20-20-18-4 6 6 18 4 20-20 20-4-8 6-20 4Z" fill="#FFE3A3"/>
 <path d="M1320 660h40v46h-40Z" fill="#E5A93A"/><path d="M1348 660h12v46h-12Z" fill="#B97F22"/><path d="M1320 678h40v7h-40Z" fill="#1C5C50"/>
 <path d="M0 726Q240 672 520 706T1000 700 1440 694V761H0Z" fill="url(#wSnow)"/>
@@ -139,29 +159,32 @@ ${fir(1400, 670, 1, "#153F43", "#DCEBEA")}
       if (!hero || !h1) return;
       const el = (tag, cls, html = "") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
+      document.body.insertAdjacentHTML("afterbegin", GLOWS);
       hero.prepend(el("div", "w-sky", scene()));
       const cv = document.createElement("canvas"); cv.className = "w-snow"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
       const greet = el("p", "w-greeting"); h1.before(greet);
       const btn = el("button", "w-toggle"); btn.type = "button"; btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span>`; document.body.append(btn);
       const segs = Math.ceil(Math.max(screen.width, innerWidth) / 240) + 1;
-      const garland = el("div", "w-garland", Array.from({ length: segs }, (_, g) => `<svg viewBox="0 0 240 34"><path d="M0 0Q60 26 120 0 180 26 240 0" fill="none" stroke="#4B8F8B" stroke-width="2.5"/>${[[28, 14], [60, 19], [92, 14], [148, 14], [180, 19], [212, 14]].map(([x, y], i) => { const n = g * 6 + i, c = n % 6; return `<g class="w-bulb" data-c="${c}" style="--c:${BULBS[c]};--d:${(-n * .37).toFixed(2)}s;--w:${(-n * .16).toFixed(2)}s"><ellipse class="halo" cx="${x}" cy="${y}" rx="9" ry="11"/><ellipse class="core" cx="${x}" cy="${y}" rx="4.6" ry="6.6" stroke="#0C2A33" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="14" fill="transparent"/></g>`; }).join("")}</svg>`).join(""));
+      const garland = el("div", "w-garland", Array.from({ length: segs }, (_, g) => `<svg viewBox="0 0 240 44"><path d="M0 1Q60 27 120 1 180 27 240 1" fill="none" stroke="#1F3B33" stroke-width="2"/><path d="M0 0Q60 26 120 0 180 26 240 0" fill="none" stroke="#5E8A78" stroke-width=".8"/>${[[24, 8, 9], [60, 13, 0], [96, 8, -9], [144, 8, 9], [180, 13, 0], [216, 8, -9]].map(([x, y, a], i) => { const n = g * 6 + i, c = n % 6; return `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-2.6-1.5h5.2v6.5h-5.2Z" fill="#22352E"/><path d="M-2.6 1h5.2M-2.6 3h5.2" stroke="#4F6B5F" stroke-width=".6"/><g class="w-bulb" data-c="${c}" style="${bulbStyle(c)};--d:${(-n * .37).toFixed(2)}s;--w:${(-n * .16).toFixed(2)}s"><circle class="halo" cy="12" r="17"/><path class="core" d="M-2.6 5Q-5.6 10-4 15-2 20.500 0 22 2 20.500 4 15 5.600 10 2.600 5Z"/><ellipse class="hot" cy="12.500" rx="1.700" ry="4"/><path d="M-3.200 9Q-3.900 12-2.800 15" stroke="#fff" stroke-opacity=".7" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cy="12" r="13" fill="transparent"/></g></g>`; }).join("")}</svg>`).join(""));
       garland.setAttribute("aria-hidden", "true");
       document.querySelector("header.site")?.append(garland);
       // Click or tap any bulb, in the garland or on the tree, to change its colour
       document.addEventListener("click", e => {
         const b = e.target.closest?.(".w-bulb"); if (!b || b.closest(".w-herotree")) return;
-        const c = (+b.dataset.c + 1) % BULBS.length; b.dataset.c = c; b.style.setProperty("--c", BULBS[c]);
+        const c = (+b.dataset.c + 1) % BULBS.length; b.dataset.c = c; b.style.setProperty("--c", BULBS[c]); b.style.setProperty("--g", `url(#wb${c})`);
       });
 
       const band = el("section", "w-days", `<div class="container"><h2></h2><p class="w-lede"></p><div class="w-grid">${PICS.map(p => `<article>${p}<div><p class="w-date"></p><h3></h3><p class="w-body"></p><p class="w-say" hidden><span></span><span></span></p><p class="w-left"></p></div></article>`).join("")}</div></div>`);
       band.id = "winter"; hero.after(band);
 
-      window.startWishTree?.({ hero, TREE, LIGHTS, STAR, pom, seasonStart: new Date(newYear - 1, 11, 1) });
+      window.startWishTree?.({ hero, light, STAR, PIC, seasonStart: new Date(newYear - 1, 11, 1) });
 
       const foot = document.querySelector("footer.site");
       foot?.prepend(el("div", "w-foot", `<svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${[40, 130, 205, 330, 470, 560, 720, 800, 930, 1090, 1170, 1290, 1390].map((x, i) => fir(x, 138, .55 + (i * 7 % 5) * .08, "#17494D", "#C9DEDF")).join("")}<path d="M0 128Q180 96 400 122T840 118 1440 112V151H0Z" fill="#0C2A33"/></svg>`));
 
       let snowing = false;
+      // Santa and his reindeer fly from 1 December to 13 January (and whenever the edition is tested in another month)
+      const m = now.getMonth(), santa = m > 0 && m < 11 || m === 11 || now.getDate() <= 13 ? window.startSanta?.() : null;
       const paint = () => {
         const t = TEXT[document.documentElement.lang] || TEXT.hy;
         greet.textContent = t[phase];
@@ -179,8 +202,9 @@ ${fir(1400, 670, 1, "#153F43", "#DCEBEA")}
           a.querySelector(".w-left").textContent = n > 0 ? t.left(n) : n === 0 ? t.today : t.past;
           a.classList.toggle("past", n < 0);
         });
-        btn.querySelector("span").textContent = snowing ? t.stop : t.start;
-        btn.setAttribute("aria-label", snowing ? t.stop : t.start);
+        const label = santa ? (snowing ? t.stopAll : t.startAll) : (snowing ? t.stop : t.start);
+        btn.querySelector("span").textContent = label;
+        btn.setAttribute("aria-label", label);
       };
 
       /* ---------- snowfall over the whole page (off for reduced motion) ----------
@@ -239,7 +263,7 @@ ${fir(1400, 670, 1, "#153F43", "#DCEBEA")}
       };
       const tick = ts => { raf = 0; draw(last ? Math.min((ts - last) / 1000, .1) : 0); last = ts; run(); };
       const run = () => { if (snowing && !raf) raf = requestAnimationFrame(tick); };
-      const setSnow = v => { snowing = v; last = 0; hero.classList.toggle("w-still", !v); paint(); draw(0); run(); };
+      const setSnow = v => { snowing = v; last = 0; santa?.(v); hero.classList.toggle("w-still", !v); paint(); draw(0); run(); };
       let saved = null; try { saved = localStorage.getItem("winterSnow"); } catch {}
       btn.addEventListener("click", () => { setSnow(!snowing); try { localStorage.setItem("winterSnow", snowing ? "on" : "off"); } catch {} });
       new ResizeObserver(size).observe(cv); size();

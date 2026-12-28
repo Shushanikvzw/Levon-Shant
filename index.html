@@ -5,20 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Լևոն Շանթի անվան շաբաթօրյա դպրոց — Մեխելեն, Բելգիա</title>
 <meta name="description" content="Համազգայինի Լևոն Շանթի անվան շաբաթօրյա դպրոց, Մեխելեն, Բելգիա. Clemenceaustraat 111, 2860 Sint-Katelijne-Waver.">
-<link rel="canonical" href="https://levonshantschool.be/">
+<!-- The canonical address is added by script on purpose: Google reads it there, while Facebook and
+     others would otherwise turn every shared event or album link into the homepage. -->
+<script>document.head.insertAdjacentHTML("beforeend", '<link rel="canonical" href="https://levonshantschool.be/">');</script>
 
 <!-- Open Graph / social sharing preview (Facebook, WhatsApp, etc.) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Լևոն Շանթի անվան շաբաթօրյա դպրոց">
 <meta property="og:title" content="Լևոն Շանթի անվան շաբաթօրյա դպրոց — Մեխելեն, Բելգիա">
 <meta property="og:description" content="Համազգայինի Լևոն Շանթի անվան շաբաթօրյա դպրոց, Մեխելեն, Բելգիա. Clemenceaustraat 111, 2860 Sint-Katelijne-Waver.">
-<meta property="og:url" content="https://levonshantschool.be/">
+<meta property="og:image" content="https://levonshantschool.be/share-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="hy_AM">
 <meta property="og:locale:alternate" content="nl_BE">
 <meta property="og:locale:alternate" content="en_US">
 
 <!-- Twitter/X card -->
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://levonshantschool.be/share-image.jpg">
 <meta name="twitter:title" content="Լևոն Շանթի անվան շաբաթօրյա դպրոց — Մեխելեն, Բելգիա">
 <meta name="twitter:description" content="Համազգայինի Լևոն Շանթի անվան շաբաթօրյա դպրոց, Մեխելեն, Բելգիա. Clemenceaustraat 111, 2860 Sint-Katelijne-Waver.">
 
@@ -52,6 +57,7 @@
 <!-- Winter edition (1 Dec – end of Feb, automatic). Remove these three lines to switch it off for good. -->
 <link rel="stylesheet" href="winter.css">
 <script src="winter-tree.js"></script>
+<script src="winter-santa.js"></script>
 <script src="winter.js"></script>
 
 <!-- Easter, Vardavar and back-to-school editions (automatic dates, see seasons.js). Remove these two lines to switch them off for good. -->
@@ -518,6 +524,14 @@
   <div class="modal wide">
     <button class="modal-close" id="closePostDetail" aria-label="Փակել">✕</button>
     <div id="postDetailBody"></div>
+  </div>
+</div>
+
+<!-- ============ SHARE WINDOW (events, announcements, albums) ============ -->
+<div class="modal-backdrop" id="shareBackdrop" style="z-index:210;">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button type="button" class="modal-close" id="closeShare" aria-label="Փակել">✕</button>
+    <div id="shareBody"></div>
   </div>
 </div>
 

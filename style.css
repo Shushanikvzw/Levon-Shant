@@ -867,3 +867,22 @@ tbody tr:hover{background:var(--paper-dim);}
     padding:8px; border-top:1px dashed var(--line); background:var(--paper-dim);
   }
 }
+
+/* ---------- sharing + tickets ---------- */
+.share-btn{display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:8px 14px 8px 10px; border:1.5px solid var(--line); border-radius:999px; background:var(--card); color:var(--blue); font:inherit; font-size:.88rem; font-weight:600; cursor:pointer;}
+.share-btn:hover{border-color:var(--blue);}
+.share-btn svg{width:18px; height:18px; flex:none;}
+.post-foot{align-items:center; gap:10px;}
+.item-actions{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:18px;}
+#albumLightboxHead .item-actions{margin:10px 0 14px;}
+.ticket-btn{min-height:50px; font-size:1.02rem;}
+#shareBody h2{margin:0 0 4px; font-size:1.4rem;}
+.share-what{margin:0 0 18px; color:var(--ink-soft); padding-right:20px;}
+.share-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.share-grid a{display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:12px; background:var(--c); color:#fff; font-weight:700; text-decoration:none;}
+.share-grid a:hover{filter:brightness(1.12);}
+.share-more{width:100%; justify-content:center; min-height:48px; margin-top:12px;}
+#shareBody label{display:block; font-weight:700; font-size:.9rem; margin:18px 0 6px;}
+.share-copy{display:flex; gap:8px;}
+.share-copy input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--paper); color:var(--ink); font-size:.95rem;}
+.share-done{min-height:1.5em; margin:8px 0 0; font-weight:600; color:var(--blue);}

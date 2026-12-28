@@ -284,6 +284,8 @@ function updatePostRegRowVisibility(){
   const isEvent = document.getElementById("postType").value === "event";
   const row = document.getElementById("postRegRow");
   if (row) row.style.display = isEvent ? "" : "none";
+  const ticketRow = document.getElementById("postTicketRow");
+  if (ticketRow) ticketRow.style.display = isEvent ? "" : "none";
   const limitRow = document.getElementById("postRegLimitRow");
   if (limitRow) limitRow.style.display = (isEvent && document.getElementById("postRequiresReg").checked) ? "" : "none";
 }
@@ -328,16 +330,33 @@ document.getElementById("postForm")?.addEventListener("submit", async (e)=>{
       requires_registration: requiresReg,
       registration_limit: (requiresReg && limitVal) ? parseInt(limitVal, 10) : null
     };
+    const ticketUrl = type === "event" ? normalizeUrl(document.getElementById("postTicketUrl").value) : "";
+    if (ticketUrl){
+      let ok = false;
+      try{ ok = new URL(ticketUrl).hostname.includes("."); }catch(err2){}
+      if (!ok) throw new Error("Տոմսերի հղումը ճիշտ չէ։ Օրինակ՝ https://www.eventbrite.be/...");
+    }
+    payload.ticket_url = ticketUrl || null;
+    // The ticket_url column comes from 0032_event_tickets.sql
+    const savePost = async (run)=>{
+      let { error } = await run(payload);
+      if (error && /ticket_url/.test(error.message)){
+        if (ticketUrl) throw new Error("Նախ Supabase-ում գործարկեք 0032_event_tickets.sql ֆայլը, հետո ավելացրեք տոմսերի հղումը։");
+        const { ticket_url, ...rest } = payload;
+        ({ error } = await run(rest));
+      }
+      return { error };
+    };
     if (editingPostId){
-      const { error } = await supabase.from("posts").update(payload).eq("id", editingPostId);
+      const { error } = await savePost(data=>supabase.from("posts").update(data).eq("id", editingPostId));
       if (error) throw error;
       msg.textContent = "Թարմացվեց ✔ (տեսանելի է հանրային կայքում)";
       editingPostId = null;
       setPostFormMode(false);
     } else {
-      const { error } = await supabase.from("posts").insert({
-        ...payload, author_id: currentUser.id, author_name: currentUser.email
-      });
+      const { error } = await savePost(data=>supabase.from("posts").insert({
+        ...data, author_id: currentUser.id, author_name: currentUser.email
+      }));
       if (error) throw error;
       msg.textContent = "Հրապարակվեց ✔ (տեսանելի է հանրային կայքում)";
     }
@@ -612,6 +631,7 @@ async function loadManagePosts(){
         document.getElementById("postMediaUrl").value = p.media_url || "";
         document.getElementById("postRequiresReg").checked = !!p.requires_registration;
         document.getElementById("postRegLimit").value = p.registration_limit || "";
+        document.getElementById("postTicketUrl").value = p.ticket_url || "";
         updatePostRegRowVisibility();
         editingPostId = p.id;
         setPostFormMode(true);

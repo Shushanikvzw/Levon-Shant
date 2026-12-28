@@ -627,7 +627,8 @@ function postCardHTML(p){
       <h3>${escapeHtml(title)}</h3>
       <p>${escapeHtml(body)}</p>
       ${p.requires_registration ? `<span class="status-pill" style="align-self:flex-start;">📝 ${pickLang({hy:"Պահանջվում է գրանցում", nl:"Inschrijving vereist", en:"Registration required"})}</span>` : ""}
-      <div class="post-foot" style="justify-content:flex-end;"><span class="post-more">${pickLang({hy:"Ավելին ↗", nl:"Meer info ↗", en:"More info ↗"})}</span></div>
+      ${ticketLink(p) ? `<span class="status-pill" style="align-self:flex-start;">🎟️ ${pickLang({hy:"Տոմսերը վաճառքում են", nl:"Tickets te koop", en:"Tickets on sale"})}</span>` : ""}
+      <div class="post-foot" style="justify-content:space-between;">${shareButtonHTML(title)}<span class="post-more">${pickLang({hy:"Ավելին ↗", nl:"Meer info ↗", en:"More info ↗"})}</span></div>
     </div>
   </article>`;
 }
@@ -704,9 +705,17 @@ async function openPostDetail(post){
       <span class="post-date">${post.date || ""}</span>
       <h2 style="margin:6px 0 12px;">${escapeHtml(title)}</h2>
       <p style="color:var(--ink-soft); line-height:1.7; white-space:pre-line;">${escapeHtml(desc)}</p>
+      <div class="item-actions">
+        ${ticketLink(post) ? `<a class="btn apricot ticket-btn" href="${escapeHtml(ticketLink(post))}" target="_blank" rel="noopener">🎟️ ${pickLang({hy:"Գնել տոմս", nl:"Koop tickets", en:"Buy tickets"})}</a>` : ""}
+        ${shareButtonHTML(title)}
+      </div>
+      ${ticketLink(post) ? `<p class="helper" style="margin:8px 0 0;">${pickLang({hy:"Տոմսերը վաճառվում են այստեղ՝", nl:"De tickets worden verkocht op", en:"Tickets are sold on"})} ${escapeHtml(new URL(ticketLink(post)).hostname.replace(/^www\./, ""))}</p>` : ""}
       ${regBlock}
     </div>`;
+  body.querySelector("[data-share]")?.addEventListener("click", ()=>sharePost(post));
   backdrop.classList.add("open");
+  backdrop.querySelector(".modal").scrollTop = 0;
+  setAddress(linkKeyFor(post), post.id);
 
   document.getElementById("eventRegForm")?.addEventListener("submit", async (e)=>{
     e.preventDefault();
@@ -749,11 +758,9 @@ async function openPostDetail(post){
   });
 }
 
-document.getElementById("closePostDetail")?.addEventListener("click", ()=>{
-  document.getElementById("postDetailBackdrop")?.classList.remove("open");
-});
+document.getElementById("closePostDetail")?.addEventListener("click", closeItem);
 document.getElementById("postDetailBackdrop")?.addEventListener("click", (e)=>{
-  if (e.target.id === "postDetailBackdrop") e.target.classList.remove("open");
+  if (e.target.id === "postDetailBackdrop") closeItem();
 });
 
 function wireCardClicks(container){
@@ -763,9 +770,143 @@ function wireCardClicks(container){
       const post = allKnownPosts.find(p=>String(p.id) === card.dataset.postId);
       if (post) openPostDetail(post);
     };
-    card.addEventListener("click", open);
-    card.addEventListener("keydown", (e)=>{ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+    card.addEventListener("click", (e)=>{
+      if (!e.target.closest("[data-share]")) return open();
+      const post = allKnownPosts.find(p=>String(p.id) === card.dataset.postId);
+      if (post) sharePost(post);
+    });
+    card.addEventListener("keydown", (e)=>{ if (e.target === card && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); open(); } });
   });
+}
+
+// ---------------------------------------------------------
+// 3c. Links and sharing. Every event, announcement and album has its own address:
+//       ?event=<id>   ?post=<id>   ?album=<id>   (+ &lang=nl / &lang=en)
+//     Opening one shows that item straight away; the browser's Back button closes it.
+// ---------------------------------------------------------
+const SITE_URL = "https://levonshantschool.be/";
+const LINK_KEYS = ["event", "post", "album"];
+const linkKeyFor = (post)=> post.type === "event" ? "event" : "post";
+
+function itemLink(key, id){
+  const here = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, "") : SITE_URL;
+  const u = new URL(here);
+  u.searchParams.set(key, id);
+  if (currentLang !== "hy") u.searchParams.set("lang", currentLang);
+  return u.href;
+}
+function currentLinkItem(){
+  const q = new URLSearchParams(location.search);
+  const key = LINK_KEYS.find(k=>q.get(k));
+  return key ? { key, id:q.get(key) } : null;
+}
+// Puts the opened item in the address bar (or takes it out again)
+function setAddress(key, id){
+  try{
+    const now = currentLinkItem();
+    if (key && now?.key === key && now.id === String(id)) return; // opened from this very link
+    const u = new URL(location.href);
+    LINK_KEYS.forEach(k=>u.searchParams.delete(k));
+    if (key){
+      u.searchParams.set(key, id);
+      if (u.href !== location.href) history.pushState({ item:true }, "", u.href);
+    } else if (currentLinkItem()){
+      if (history.state?.item) history.back(); else history.replaceState(null, "", u.href);
+    }
+  }catch(err){ /* previews without a real address: the pop-up still works */ }
+}
+function hideItemWindows(){
+  document.getElementById("postDetailBackdrop")?.classList.remove("open");
+  document.getElementById("albumLightbox")?.classList.remove("open");
+  // also stops a video that is still playing
+  ["postDetailBody", "lightboxMedia"].forEach(id=> document.getElementById(id)?.querySelectorAll("video, iframe").forEach(m=>m.remove()));
+  closeShare();
+}
+function closeItem(){ hideItemWindows(); setAddress(null); }
+
+async function openFromAddress(){
+  const link = currentLinkItem();
+  if (!link){ hideItemWindows(); return; }
+  if (link.key === "album"){
+    let album = albumsCache.find(a=>String(a.id) === link.id);
+    if (!album) album = (await fetchAlbums()).find(a=>String(a.id) === link.id);
+    if (album){ openAlbumLightbox(album); return; }
+  } else {
+    let post = allKnownPosts.find(p=>String(p.id) === link.id);
+    if (!post) post = (await fetchPosts()).find(p=>String(p.id) === link.id);
+    if (post){ openPostDetail(post); return; }
+  }
+  const body = document.getElementById("postDetailBody");
+  if (body) body.innerHTML = `<p style="margin:0; padding-right:40px; font-size:1.05rem;">${pickLang({hy:"Այս էջն այլևս հասանելի չէ։", nl:"Deze pagina is niet meer beschikbaar.", en:"This page is no longer available."})}</p>`;
+  document.getElementById("postDetailBackdrop")?.classList.add("open");
+}
+window.addEventListener("popstate", openFromAddress);
+
+let shareOpener = null;
+function openShare({ url, title, date }){
+  const backdrop = document.getElementById("shareBackdrop");
+  const body = document.getElementById("shareBody");
+  if (!backdrop || !body) return;
+  const text = date ? `${title} (${date})` : title;
+  const u = encodeURIComponent(url), x = encodeURIComponent(text), both = encodeURIComponent(`${text}\n${url}`);
+  const targets = [
+    ["WhatsApp", `https://wa.me/?text=${both}`, "#128C4B"],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`, "#1565D8"],
+    ["Telegram", `https://t.me/share/url?url=${u}&text=${x}`, "#1B7DB5"],
+    ["X", `https://twitter.com/intent/tweet?url=${u}&text=${x}`, "#14171A"],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, "#0A5FA8"],
+    [pickLang({hy:"Էլ. փոստ", nl:"E-mail", en:"Email"}), `mailto:?subject=${x}&body=${both}`, "#6B4A3A"]
+  ];
+  body.innerHTML = `
+    <h2 id="shareTitle">${pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"})}</h2>
+    <p class="share-what">${escapeHtml(text)}</p>
+    <div class="share-grid">${targets.map(([n, href, c])=>`<a href="${escapeHtml(href)}" target="_blank" rel="noopener" style="--c:${c}">${escapeHtml(n)}</a>`).join("")}</div>
+    ${navigator.share ? `<button type="button" class="btn ghost share-more">${pickLang({hy:"Այլ հավելվածներ…", nl:"Andere apps…", en:"Other apps…"})}</button>` : ""}
+    <label for="shareUrl">${pickLang({hy:"Հղում", nl:"Link", en:"Link"})}</label>
+    <div class="share-copy"><input id="shareUrl" readonly value="${escapeHtml(url)}"><button type="button" class="btn blue" id="shareCopy">${pickLang({hy:"Պատճենել", nl:"Kopiëren", en:"Copy"})}</button></div>
+    <p class="share-done" role="status"></p>`;
+  body.querySelector(".share-more")?.addEventListener("click", ()=> navigator.share({ title, text, url }).catch(()=>{}));
+  const field = body.querySelector("#shareUrl");
+  field.addEventListener("focus", ()=>field.select());
+  body.querySelector("#shareCopy").addEventListener("click", async ()=>{
+    let ok = false;
+    try{ await navigator.clipboard.writeText(url); ok = true; }
+    catch(err){ field.focus(); field.select(); try{ ok = document.execCommand("copy"); }catch(e2){} }
+    body.querySelector(".share-done").textContent = ok
+      ? pickLang({hy:"Հղումը պատճենված է ✔", nl:"Link gekopieerd ✔", en:"Link copied ✔"})
+      : pickLang({hy:"Ընտրեք հղումը և պատճենեք այն։", nl:"Selecteer de link en kopieer ze.", en:"Select the link and copy it."});
+  });
+  shareOpener = document.activeElement;
+  backdrop.classList.add("open");
+  document.getElementById("closeShare")?.focus();
+}
+function closeShare(){
+  const backdrop = document.getElementById("shareBackdrop");
+  if (!backdrop?.classList.contains("open")) return;
+  backdrop.classList.remove("open");
+  shareOpener?.focus?.();
+}
+document.getElementById("closeShare")?.addEventListener("click", closeShare);
+document.getElementById("shareBackdrop")?.addEventListener("click", (e)=>{ if (e.target.id === "shareBackdrop") closeShare(); });
+// Runs before the pop-ups' own key handling, so Escape closes only the share window first
+document.addEventListener("keydown", (e)=>{
+  if (!document.getElementById("shareBackdrop")?.classList.contains("open")){
+    if (e.key === "Escape" && document.getElementById("postDetailBackdrop")?.classList.contains("open")) closeItem();
+    return;
+  }
+  if (e.key === "Escape") closeShare();
+  if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopImmediatePropagation();
+}, true);
+
+const sharePost = (post)=> openShare({ url:itemLink(linkKeyFor(post), post.id), title:postTitle(post, currentLang), date:post.date || "" });
+const shareAlbum = (album)=> openShare({ url:itemLink("album", album.id), title:albumText(album, "title", currentLang), date:album.event_date || "" });
+const shareButtonHTML = (label)=> `<button type="button" class="share-btn" data-share aria-label="${escapeHtml(pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"}) + ": " + label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.600 10.800 15.400 6.900M8.600 13.200l6.800 3.900" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="5.500" r="3" fill="currentColor"/><circle cx="18" cy="18.500" r="3" fill="currentColor"/></svg>${pickLang({hy:"Կիսվել", nl:"Delen", en:"Share"})}</button>`;
+
+// Ticket shop of an event. Hidden once the event is over.
+function ticketLink(post){
+  if (post.type !== "event" || !/^https?:\/\//i.test(post.ticket_url || "")) return "";
+  const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  return post.date && post.date < today ? "" : post.ticket_url;
 }
 
 let allPostsCache = [];
@@ -857,7 +998,7 @@ function albumCardHTML(a){
       <span class="post-date">${a.event_date || ""}</span>
       <h3>${escapeHtml(title)}</h3>
       ${desc ? `<p>${escapeHtml(desc)}</p>` : ""}
-      <span class="album-open-hint">${pickLang({hy:"Դիտել ալբոմը ↗", nl:"Bekijk album ↗", en:"View album ↗"})}</span>
+      <div class="post-foot" style="justify-content:space-between;">${shareButtonHTML(title)}<span class="album-open-hint">${pickLang({hy:"Դիտել ալբոմը ↗", nl:"Bekijk album ↗", en:"View album ↗"})}</span></div>
     </div>
   </article>`;
 }
@@ -874,8 +1015,12 @@ async function loadAlbums(){
         const album = albumsCache.find(a=>String(a.id) === card.dataset.albumId);
         if (album) openAlbumLightbox(album);
       };
-      card.addEventListener("click", open);
-      card.addEventListener("keydown", (e)=>{ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+      card.addEventListener("click", (e)=>{
+        if (!e.target.closest("[data-share]")) return open();
+        const album = albumsCache.find(a=>String(a.id) === card.dataset.albumId);
+        if (album) shareAlbum(album);
+      });
+      card.addEventListener("keydown", (e)=>{ if (e.target === card && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); open(); } });
     });
   }catch(err){
     el.innerHTML = `<div class="empty-state">Չհաջողվեց բեռնել։ (${err.message})</div>`;
@@ -936,17 +1081,18 @@ function openAlbumLightbox(album){
     head.innerHTML = `
       <span class="post-date">${album.event_date || ""}</span>
       <h2>${escapeHtml(title)}</h2>
-      ${desc ? `<p>${escapeHtml(desc)}</p>` : ""}`;
+      ${desc ? `<p>${escapeHtml(desc)}</p>` : ""}
+      <div class="item-actions">${shareButtonHTML(title)}</div>`;
+    head.querySelector("[data-share]").addEventListener("click", ()=>shareAlbum(album));
   }
   renderLightboxMedia();
   document.getElementById("albumLightbox")?.classList.add("open");
+  setAddress("album", album.id);
 }
 
-document.getElementById("closeAlbumLightbox")?.addEventListener("click", ()=>{
-  document.getElementById("albumLightbox")?.classList.remove("open");
-});
+document.getElementById("closeAlbumLightbox")?.addEventListener("click", closeItem);
 document.getElementById("albumLightbox")?.addEventListener("click", (e)=>{
-  if (e.target.id === "albumLightbox") e.target.classList.remove("open");
+  if (e.target.id === "albumLightbox") closeItem();
 });
 document.getElementById("lightboxPrev")?.addEventListener("click", ()=>{
   if (!lightboxAlbum) return;
@@ -962,7 +1108,7 @@ document.getElementById("lightboxNext")?.addEventListener("click", ()=>{
 });
 document.addEventListener("keydown", (e)=>{
   if (!document.getElementById("albumLightbox")?.classList.contains("open")) return;
-  if (e.key === "Escape") document.getElementById("albumLightbox").classList.remove("open");
+  if (e.key === "Escape") closeItem();
   if (e.key === "ArrowLeft") document.getElementById("lightboxPrev")?.click();
   if (e.key === "ArrowRight") document.getElementById("lightboxNext")?.click();
 });
@@ -2974,9 +3120,10 @@ async function renderPortalTeacherView(){
 renderTimeline("hy");
 renderClassesList("hy");
 updateHistoryToggleLabel();
-loadFeed();
-loadGallery();
-loadAlbums();
+const linkedLang = new URLSearchParams(location.search).get("lang");
+if (linkedLang !== "hy" && SUPPORTED_LANGS.includes(linkedLang)) applyLang(linkedLang); // a shared link opens in the sender's language
+const itemsReady = Promise.allSettled([loadFeed(), loadGallery(), loadAlbums()]);
+if (currentLinkItem()) itemsReady.then(openFromAddress);
 loadCustomSections();
 loadSiteContent();
 loadSchedule();

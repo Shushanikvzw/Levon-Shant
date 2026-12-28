@@ -37,10 +37,15 @@ admin.html                      the separate admin area: sign-in/sign-up + sideb
 style.css                       shared design system for both pages
 mobile.css                      phone and tablet layout for both pages (loaded last)
 winter.css / winter.js / winter-tree.js   winter edition with the wish tree
+winter-santa.js                 Santa and his reindeer flying over the page (1 Dec – 13 Jan)
+winter-tree.webp, winter-tree-spin.webp   pictures of the (turning) fir tree (upload them too)
 seasons.css / seasons.js        Easter, Vardavar, back-to-school and 24 April editions
 supabase/migrations/0028_tree_wishes.sql  table for the wish tree, with staff approval
 supabase/migrations/0029_staff_profiles.sql  biography, career and first teaching year per teacher
 supabase/migrations/0030_staff_certificates.sql  certificates (PDF or photo) per teacher
+supabase/migrations/0031_tree_wishes_turn.sql  side of the turning tree where a wish hangs
+supabase/migrations/0032_event_tickets.sql  ticket-shop link per event
+share-image.jpg                 picture shown when a link is shared on WhatsApp, Facebook, …
 app.js                          public-site logic: i18n, calendar, registration forms, EmailJS,
                                  and the parent/teacher portal modal (auth + announcements)
 admin.js                        admin-only logic: auth, all publishing/editing/CRUD actions
@@ -121,7 +126,7 @@ Editor. New wishes stay hidden until an admin or SMM approves them in `admin.htm
 Without the table the tree still works, but a wish stays on the visitor's own device.
 
 - Test it out of season: `index.html?winter=on` — see the normal site in season: `?winter=off`
-- Remove it for good: delete the three winter lines in the `<head>` of `index.html`.
+- Remove it for good: delete the four winter lines in the `<head>` of `index.html`.
 
 ## Easter, Vardavar and back-to-school editions
 

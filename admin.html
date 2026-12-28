@@ -203,6 +203,11 @@
           </div>
           <div class="field"><label for="postFile">Նկար կամ տեսանյութ (ոչ պարտադիր)</label><input type="file" id="postFile" accept="image/*,video/*"></div>
           <div class="field"><label for="postMediaUrl">...կամ նկարի/YouTube հղում</label><input id="postMediaUrl" placeholder="https://..."></div>
+          <div class="field" id="postTicketRow" style="display:none;">
+            <label for="postTicketUrl">🎟️ Տոմսերի վաճառքի հղում (ոչ պարտադիր)</label>
+            <input id="postTicketUrl" inputmode="url" placeholder="https://...">
+            <p class="helper" style="margin:6px 0 0;">Եթե տոմսերը վաճառվում են այլ կայքում, տեղադրեք դրա հղումը։ Միջոցառման էջում կերևա «Գնել տոմս» կոճակը մինչև միջոցառման օրը։</p>
+          </div>
           <div class="field" id="postRegRow" style="flex-direction:row; align-items:center; gap:10px; display:none;">
             <input type="checkbox" id="postRequiresReg" style="width:auto;">
             <label for="postRequiresReg" style="margin:0;">Այս միջոցառումը պահանջում է գրանցում (այցելուները կլրացնեն անուն, հեռախոս, հասցե, էլ. փոստ)</label>
