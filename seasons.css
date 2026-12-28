@@ -1,0 +1,115 @@
+/* seasons.css — Easter, Vardavar and back-to-school editions.
+   Everything is scoped to html.season, which seasons.js adds only in season. */
+html.season-easter{--paper:#FFFEFB; --paper-dim:#E9F3DA; --card:#fff; --ink:#232E1E; --ink-soft:#4C5A45; --apricot:#F5C242; --apricot-deep:#8F6208; --blue:#3B6B2E; --blue-deep:#274A1F; --pomegranate:#B3243A; --gold:#D27A94; --line:rgba(35,46,30,.17); --hero:linear-gradient(#A9DBEE,#FCEFD6 80%); --htext:#22301E; --hsoft:#33432D; --hgreet:#A31D36; --band:#A92A44; --bandsoft:#FFE6EA; --bandacc:#FFD98A;}
+html.season-vardavar{--paper:#FCFEFF; --paper-dim:#DDF1F5; --card:#fff; --ink:#0F2B3A; --ink-soft:#40596A; --apricot:#FFCB4D; --apricot-deep:#8F6208; --blue:#0B5C86; --blue-deep:#08395C; --pomegranate:#B81F4E; --gold:#2A9DBD; --line:rgba(15,43,58,.17); --hero:linear-gradient(#0A5583,#1E7BA3); --htext:#fff; --hsoft:#E0F2F7; --hgreet:#FFD97A; --band:#08395C; --bandsoft:#D5EBF3; --bandacc:#FFD97A;}
+html.season-school{--paper:#FFFEFA; --paper-dim:#F7EAD0; --card:#fff; --ink:#2A241C; --ink-soft:#5A4F42; --apricot:#F2A93B; --apricot-deep:#8C5608; --blue:#1E4E8C; --blue-deep:#123257; --pomegranate:#B03A28; --gold:#D98A2B; --line:rgba(42,36,28,.18); --hero:linear-gradient(#FBD98C,#FFF0D0 80%); --htext:#2A241C; --hsoft:#4A3D2D; --hgreet:#A33220; --band:#123257; --bandsoft:#DCE6F3; --bandacc:#FFD27F;}
+html.season-remembrance{--paper:#FDFCFE; --paper-dim:#ECE9F3; --card:#fff; --ink:#25213A; --ink-soft:#544E6B; --apricot:#8677BE; --apricot-deep:#5B4B8A; --blue:#4A3F78; --blue-deep:#1F1D35; --pomegranate:#5B4B8A; --gold:#8677BE; --line:rgba(37,33,58,.18); --hero:linear-gradient(#1A1830,#40375F 85%); --htext:#fff; --hsoft:#DDD8EA; --hgreet:#fff; --band:#2C2A45; --bandsoft:#DDD8EA; --bandacc:#CFC5F2;}
+/* Remembrance Day: a quiet page. The registration buttons leave the opening section (they stay in the menu). */
+.season.season-remembrance .hero-cta .btn:not(.s-cta),.season.season-remembrance .hero-facts,.season.season-remembrance .hero .lede{display:none;}
+.season.season-remembrance .hero{padding-bottom:350px;}
+.season.season-remembrance .hero h1{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);} /* the welcome line stays for search engines only */
+.season.season-remembrance .s-greeting{font-size:clamp(2.6rem,6vw,4.2rem); margin-bottom:.25em;}
+.season .s-sub{font-size:1.2rem; line-height:1.5; color:var(--hsoft); margin:0 0 26px;}
+.season.season-remembrance .hero .btn.s-cta,.season.season-remembrance .s-go{background:#CFC5F2; border-color:#CFC5F2; color:#25213A;}
+.season.season-remembrance .btn.apricot{color:#fff; background:#5B4B8A;}
+.season.season-remembrance .s-play{background:#1F1D35; color:#fff;}
+.season.season-remembrance .s-play h2{color:#fff;}
+.season.season-remembrance .s-play .s-lede{color:#DDD8EA;}
+.season.season-remembrance .s-result{color:#FFE3AE;}
+.season .s-candle{display:block; width:100%; max-width:340px; margin:0 auto;}
+.season .s-candle .lit{opacity:0; transition:opacity 1.6s ease;}
+.season .s-play.on .s-candle .lit{opacity:1;}
+.season .s-flame path{transform-origin:0 14px; animation:sFlame 3.2s ease-in-out infinite;}
+.season .s-flame path:nth-child(2){animation-duration:2.6s;}
+@keyframes sFlame{0%,100%{transform:none;}35%{transform:scale(.97,1.05) skewX(1.5deg);}70%{transform:scale(1.02,.96) skewX(-1.5deg);}}
+@media (prefers-reduced-motion:reduce){.season .s-flame path{animation:none;}}
+@media (max-width:860px){.season .s-candle{order:-1; max-width:240px;}}
+.season .s-play [hidden],.season .s-band [hidden]{display:none !important;}
+.season .ruled{background-image:none;}
+.season header.site{background:rgba(255,255,255,.95); border-bottom:2px solid var(--blue);}
+.season .s-garland{position:absolute; left:0; right:0; top:100%; height:38px; overflow:hidden; pointer-events:none; white-space:nowrap; font-size:0; color:var(--blue);}
+.season .s-garland svg{width:480px; height:38px; display:inline-block; max-width:none;}
+.season.season-vardavar .s-garland{color:#5CC3DC;}
+
+.season .hero{background:var(--hero); color:var(--htext); padding:88px 0 140px; isolation:isolate;}
+.season .hero::after{display:none;}
+.season .s-sky{position:absolute; inset:0; z-index:-1; pointer-events:none;}
+.season .s-scene{position:absolute; inset:auto 0 0; width:100%; height:auto; aspect-ratio:1440/760;}
+.season .hero-grid.single{max-width:1120px; grid-template-columns:minmax(0,1fr);}
+.season .hero-grid.single>div{max-width:510px;}
+.season .s-greeting{font-family:'Noto Serif Armenian','Fraunces',serif; font-weight:700; color:var(--hgreet); font-size:clamp(1.75rem,4vw,2.75rem); line-height:1.2; margin:0 0 .6em; text-wrap:balance;}
+.season .hero h1{color:var(--htext); font-size:clamp(1.25rem,2vw,1.55rem); line-height:1.4;}
+.season .hero .lede{color:var(--hsoft); font-size:1.02rem;}
+.season .hero .btn.ghost{border-color:var(--htext); color:var(--htext);}
+.season .hero .btn.s-cta{background:var(--pomegranate); border-color:var(--pomegranate); color:#fff;}
+.season .hero-facts{display:grid; grid-template-columns:repeat(3,auto); gap:14px; justify-content:start;}
+.season .hero-facts strong{font-size:1.15rem; color:var(--htext);}
+.season .hero-facts span{display:block; line-height:1.4; color:var(--hsoft);}
+.season.season-vardavar .hero{cursor:pointer;}
+.season .s-hint{position:absolute; right:20px; top:52px; margin:0; background:rgba(8,57,92,.85); color:#fff; font-weight:600; font-size:.88rem; padding:8px 16px; border-radius:999px; pointer-events:none;}
+@media (min-width:1700px){.season .hero{min-height:42vw;}}
+@media (max-width:1100px){.season .hero{padding:66px 0 400px;} .season .hero-grid.single>div{max-width:620px;} .season .s-scene{height:430px; aspect-ratio:auto;} .season .s-hint{top:auto; bottom:18px; right:auto; left:16px;}}
+@media (max-width:480px){.season .hero{padding-top:60px !important; padding-bottom:370px !important;} .season .s-scene{height:390px;} .season .hero-facts{display:flex; flex-wrap:wrap; gap:14px 18px;}}
+
+.season .s-lede{max-width:60ch; font-size:1.06rem;}
+.season .s-play{background:var(--paper-dim); scroll-margin-top:150px;}
+.season .s-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center;}
+.season .s-play fieldset{border:0; padding:0; margin:0 0 20px;}
+.season .s-play legend{padding:0; font-weight:700; margin-bottom:8px;}
+.season .s-sw{display:flex; gap:10px;}
+.season .s-sw label{position:relative; width:46px; height:46px; border-radius:50%; border:3px solid transparent; padding:4px; cursor:pointer;}
+.season .s-sw i{display:block; width:100%; height:100%; border-radius:50%; background:var(--sw);}
+.season .s-sw input{position:absolute; opacity:0;}
+.season .s-sw label:has(:checked){border-color:var(--ink);}
+.season .s-sw label:has(:focus-visible){outline:3px solid var(--pomegranate); outline-offset:2px;}
+.season .s-result{font-weight:700; font-size:1.1rem; min-height:1.7em; margin:16px 0 4px; color:var(--pomegranate);}
+.season .s-score{color:var(--ink-soft); margin:0;}
+.season .s-arena svg{display:block; width:100%; height:auto; overflow:visible;}
+.season .s-names{display:grid; grid-template-columns:1fr 1fr; text-align:center; font-weight:700; margin:6px 0 0;}
+.season .hit .e1{animation:sHitL .8s ease-in-out;}
+.season .hit .e2{animation:sHitR .8s ease-in-out;}
+@keyframes sHitL{0%{transform:none;}18%{transform:translateX(-26px);}42%{transform:translateX(58px);}56%{transform:translateX(46px);}100%{transform:none;}}
+@keyframes sHitR{0%{transform:none;}18%{transform:translateX(26px);}42%{transform:translateX(-58px);}56%{transform:translateX(-46px);}100%{transform:none;}}
+
+.season .s-roses{display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:8px; border-bottom:8px solid #4E8C46;}
+.season .s-roses button{background:none; border:0; padding:0; cursor:pointer;}
+.season .s-roses svg{display:block; width:100%; height:auto; overflow:visible;}
+.season .s-roses .open{transform:scale(0); transform-origin:50px 46px; transition:transform .6s cubic-bezier(.3,1.5,.5,1) .15s;}
+.season .s-roses .bud{transition:opacity .25s ease .2s;}
+.season .s-roses .on .open{transform:none;}
+.season .s-roses .on .bud{opacity:0;}
+.season .s-roses button:not(.on):hover .bud{transform:translateY(-4px);}
+
+.season .s-card{background:#1F4B3F; color:#fff; border:10px solid #B98F3B; border-radius:12px; padding:26px 20px 22px; text-align:center;}
+.season .s-card p{margin:0; font-family:'Noto Serif Armenian','Fraunces',serif; overflow-wrap:anywhere;}
+.season .s-card .big{font-size:clamp(4rem,9vw,7rem); line-height:1.25; font-weight:700;}
+.season .s-card .word{font-size:2rem; font-weight:600; color:#FFD97A; line-height:1.4;}
+.season .s-card .mean{font-family:inherit; font-size:1.1rem; color:#DCEBE4;}
+.season .s-card div{display:flex; justify-content:center; gap:14px; margin-top:16px;}
+.season .s-card button{width:48px; height:48px; border-radius:50%; border:2px solid #fff; background:none; color:#fff; font-size:1.4rem; line-height:1; cursor:pointer;}
+.season .s-card button:hover{background:#fff; color:#1F4B3F;}
+.season .s-abc{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px;}
+.season .s-abc button{min-height:48px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-family:'Noto Serif Armenian',serif; font-weight:700; font-size:1.25rem; padding:0; cursor:pointer;}
+.season .s-abc button:hover{border-color:var(--blue);}
+.season .s-abc [aria-pressed=true]{background:var(--blue); border-color:var(--blue); color:#fff;}
+
+.season .s-band{background:var(--band); color:#fff; padding:60px 0 66px;}
+.season .s-band h2,.season .s-band h3{color:#fff;}
+.season .s-band .s-lede{color:var(--bandsoft); margin-bottom:32px;}
+.season .s-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px;}
+.season .s-grid svg{width:132px; display:block; margin-bottom:14px;}
+.season .s-date{font-family:'Noto Serif Armenian','Fraunces',serif; font-weight:700; font-size:1.6rem; line-height:1.2; color:var(--bandacc); margin:0 0 6px;}
+.season .s-body{color:var(--bandsoft); font-size:.97rem; margin-bottom:12px;}
+.season .s-say{font-family:'Noto Serif Armenian','Fraunces',serif; font-weight:600; color:var(--bandacc); margin:0 0 14px;}
+.season .s-say span{display:block;}
+.season .s-left{display:inline-block; margin:0; background:#fff; color:var(--ink); font-weight:700; font-size:.88rem; padding:5px 14px; border-radius:999px;}
+.season footer.site{background:var(--blue-deep); padding-top:0;}
+.season .s-foot{background:var(--paper); margin-bottom:34px;}
+.season .s-foot svg{display:block; width:100%; height:110px; margin-bottom:-1px;}
+
+.season .s-fall{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:40;}
+.season .s-toggle{position:fixed; right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom)); z-index:45; display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:1.5px solid rgba(255,255,255,.6); border-radius:999px; background:var(--blue-deep); color:#fff; font-size:.84rem; font-weight:600; cursor:pointer;}
+.season .s-toggle svg{width:18px; height:18px;}
+@media (max-width:860px){.season .s-two{grid-template-columns:minmax(0,1fr); gap:16px;} .season .s-two>div:last-child{display:contents;} .season .s-two h2{order:-3; margin:0;} .season .s-two .s-lede{order:-2; margin:0;} .season .s-two>div:first-child{order:-1;} .season .s-go{justify-self:start;} .season .s-grid{grid-template-columns:minmax(0,1fr); gap:28px;} .season .s-grid article{display:grid; grid-template-columns:96px minmax(0,1fr); gap:18px;} .season .s-grid svg{width:96px;} .season .s-roses{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media (max-width:640px){.season .s-toggle{width:44px; padding:0; justify-content:center;} .season .s-toggle span{display:none;} .season .s-abc{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (prefers-reduced-motion:reduce){.season .hit .e1,.season .hit .e2{animation:none;} .season .s-roses .open{transition:none;}}

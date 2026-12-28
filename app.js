@@ -38,6 +38,9 @@ if (supabaseConfigured) {
   console.warn("Supabase is not configured yet — the site is running in demo/preview mode. See README.md.");
 }
 const SUPABASE_READY = !!supabase;
+// Shares this one database connection with the winter wish tree (winter-tree.js)
+window.schoolDb = supabase || null;
+window.dispatchEvent(new Event("schooldb"));
 
 // ---------------------------------------------------------
 // 1b. EMAILJS CONFIG — sends the school an organized email every time
@@ -84,8 +87,8 @@ const i18n = {
     "hero.cta2": "Bekijk activiteiten",
     "hero.factNum1": "1999",
     "hero.fact1": "oprichtingsjaar",
-    "hero.factNum2": "Mechelen",
-    "hero.fact2": "Nijverheidsstraat 45",
+    "hero.factNum2": "Sint-Katelijne-Waver",
+    "hero.fact2": "Clemenceaustraat 111",
     "hero.factNum3": "Hamazkayin",
     "hero.fact3": "Armeens onderwijsnetwerk",
     "about.eyebrow": "Onze school",
@@ -245,8 +248,8 @@ const i18n = {
     "hero.cta2": "See activities",
     "hero.factNum1": "1999",
     "hero.fact1": "founding year",
-    "hero.factNum2": "Mechelen",
-    "hero.fact2": "Nijverheidsstraat 45",
+    "hero.factNum2": "Sint-Katelijne-Waver",
+    "hero.fact2": "Clemenceaustraat 111",
     "hero.factNum3": "Hamazkayin",
     "hero.fact3": "Armenian education network",
     "about.eyebrow": "Our school",

@@ -1,0 +1,95 @@
+/* =========================================================
+   mobile.css — phone and tablet layout for the public site and admin.html.
+   Loaded last. Everything sits inside max-width queries, so the
+   desktop design never changes. Works with every seasonal edition.
+   ========================================================= */
+@media (max-width:920px){
+  html{scroll-padding-top:80px; -webkit-text-size-adjust:100%; text-size-adjust:100%;}
+  /* "clip" instead of "hidden", which would stop the header from sticking */
+  html,body{overflow-x:clip;}
+
+  /* Header: a small strip (language + parents/teachers) that scrolls away,
+     and one compact row (logo, name, menu) that stays on screen */
+  header.site{top:-56px;}
+  .nav-row{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:0 12px; align-items:center; padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));}
+  .nav-actions{display:contents;}
+  .nav-actions .lang-toggle{grid-area:1 / 1; width:144px; height:44px; margin:6px 0; align-self:center;}
+  .lang-toggle button{font-size:.82rem;}
+  .nav-actions .portal-login-btn{grid-area:1 / 2 / 2 / 4; justify-self:end; width:auto; min-height:44px; margin:6px 0; padding:6px 16px 6px 8px;}
+  .brand{grid-area:2 / 1 / 3 / 3; margin:6px 0; gap:10px; align-items:center;}
+  .brand .crest{width:56px; min-height:48px; height:48px; border-radius:10px; align-self:center;}
+  .brand-text strong{font-size:1rem; line-height:1.2;}
+  .brand-text span{font-size:.75rem; margin-top:1px;}
+  .nav-actions .menu-toggle{grid-area:2 / 3; width:48px; height:48px; font-size:1.6rem; line-height:1; border-radius:12px; border:1.5px solid var(--line);}
+  .menu-toggle[aria-expanded=true]{background:var(--paper-dim);}
+  nav.main{grid-area:3 / 1 / 4 / 4;}
+  nav.main.open{max-height:calc(100vh - 250px); max-height:calc(100dvh - 210px); overflow-y:auto; overscroll-behavior:contain; flex-wrap:nowrap; padding:6px 0; margin:0;}
+  nav.main.open a{display:flex; align-items:center; min-height:46px; padding:8px 12px; font-size:1rem; white-space:normal; border-radius:10px; flex:none;}
+  .nav-actions .staff-login-btn:not(.portal-login-btn){display:none; grid-area:4 / 1 / 5 / 4; min-height:46px; width:100%; justify-content:center; margin:4px 0 12px;}
+  .nav-row:has(nav.main.open) .staff-login-btn:not(.portal-login-btn){display:inline-flex;}
+  .winter .w-wish,.season .s-play{scroll-margin-top:0;}
+
+  /* Comfortable tap targets */
+  .chip,.btn.small,.cal-head button,#calPrev,#calNext,#yearCalPrev,#yearCalNext{min-height:44px;}
+  #calPrev,#calNext,#yearCalPrev,#yearCalNext{min-width:44px;}
+  .contact-list a{display:inline-flex; align-items:center; min-height:44px;}
+  footer.site .foot-grid a{display:inline-flex; align-items:center; min-height:44px; max-width:100%; overflow-wrap:anywhere;}
+
+  /* 16px fields: iPhones zoom in on anything smaller */
+  input:not([type=radio]):not([type=checkbox]):not([type=range]),select,textarea{font-size:16px !important;}
+
+  /* Nothing may push past the right edge */
+  .contact-grid>*,.about-grid>*,.reg-wrap>*,.cal-layout>*,.foot-grid>*,.hero-grid>*,.contact-list li>div{min-width:0;}
+  .contact-list li>div,.info-card,h1,h2,h3{overflow-wrap:break-word;}
+  .contact-list a{overflow-wrap:anywhere;}
+  img,iframe,video{max-width:100%;}
+}
+
+@media (max-width:600px){
+  /* Teachers: two per row instead of one very tall card each */
+  .staff-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px;}
+  .staff-body{padding:10px 8px 12px;}
+  .staff-body h3{font-size:.92rem; line-height:1.3;}
+  .staff-body p{font-size:.8rem;}
+  .classes-list{gap:8px;}
+  .classes-list li{padding:10px 14px;}
+
+  /* Year overview: a month without entries takes one line */
+  .year-cal-list{gap:10px;}
+  .year-cal-month:has(.year-cal-month-empty){flex-direction:row; align-items:stretch;}
+  .year-cal-month:has(.year-cal-month-empty) .year-cal-month-head{flex:0 0 46%;}
+  .year-cal-month:has(.year-cal-month-empty) .year-cal-month-body,.year-cal-month:has(.year-cal-month-empty) .year-cal-month-empty{padding:12px 14px; align-self:center;}
+  .year-cal-month:has(.year-cal-month-empty) .year-cal-month-body .year-cal-month-empty{padding:0;}
+
+  .map-embed,.map-embed iframe{min-height:300px;}
+  .card-form .btn[type=submit]{width:100%; justify-content:center; min-height:50px; text-align:center;}
+  .hero-cta .btn{min-height:48px;}
+  .contact-list a{font-size:.92rem;}
+}
+
+/* Parent / teacher window */
+@media (max-width:920px){.password-field-wrap input{width:100%; box-sizing:border-box;}}
+@media (max-width:600px){
+  #portalAuthScreen .tabs button{flex:1 1 auto; min-width:max-content; min-height:46px;}
+  #portalAuthScreen .tabs{flex-wrap:wrap;}
+  .password-toggle-btn{min-width:42px; min-height:42px;}
+  .modal-close{min-width:44px; min-height:44px;}
+
+  /* Staff area: each wish becomes a card, so Approve and Delete are always visible */
+  .table-wrap:has(#wishesBody)::after{display:none;}
+  .table-wrap:has(#wishesBody) table{display:block;}
+  .table-wrap:has(#wishesBody) thead{display:none;}
+  #wishesBody{display:block;}
+  #wishesBody tr{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:16px; border-bottom:1px solid var(--line);}
+  #wishesBody td{display:block; padding:0; border:0; font-size:.9rem;}
+  #wishesBody td:first-child{flex:1 1 100%; min-width:0 !important; font-size:1.05rem; font-weight:600;}
+  #wishesBody td:nth-child(2){overflow-wrap:anywhere; white-space:normal;}
+  #wishesBody td:last-child:not(:first-child){flex:1 1 100%; display:flex; gap:10px; margin-top:6px;}
+  #wishesBody td:last-child:not(:first-child) .btn{flex:1; justify-content:center; min-height:46px;}
+}
+
+@media (max-width:370px){
+  .brand .crest{width:46px;}
+  .brand-text strong{font-size:.9rem;}
+  .brand-text span{font-size:.7rem;}
+}

@@ -230,6 +230,7 @@ function renderDashboard(){
   loadCancellationScheduleOptions();
   loadStaffAdmin();
   loadYearCalAdmin();
+  loadWishesAdmin();
   if (currentRole === "admin"){ loadRegistrations(); loadUsers(); renderContentForm(); loadContactInfoForm(); loadNewSectionsAdmin(); loadClassRosterTab(); loadTeacherParentLinks(); loadRegCoursesAdmin(); }
 }
 
@@ -1602,8 +1603,8 @@ const DEFAULT_CONTENT = {
   "hero.lede": { hy:"Համազգայինի Լևոն Շանթի անվան շաբաթօրյա դպրոցում հայ երեխաներն ու ընտանիքները սովորում են հայոց լեզու, պատմություն և մշակույթ, և մասնակցում մշակութային ու երիտասարդական միջոցառումների՝ ամեն շաբաթ, Մեխելեն քաղաքում։", nl:"Op de Hamazkayin Levon Shant Zaterdagschool leren Armeense kinderen en gezinnen de Armeense taal, geschiedenis en cultuur, en nemen ze elke week deel aan culturele en jongerenevenementen in Mechelen.", en:"At the Hamazkayin Levon Shant Saturday School, Armenian children and families learn the Armenian language, history, and culture, and take part every week in cultural and youth activities in Mechelen." },
   "hero.factNum1": { hy:"1999", nl:"1999", en:"1999" },
   "hero.fact1": { hy:"հիմնադրման տարեթիվ", nl:"oprichtingsjaar", en:"founding year" },
-  "hero.factNum2": { hy:"Mechelen", nl:"Mechelen", en:"Mechelen" },
-  "hero.fact2": { hy:"Nijverheidsstraat 45", nl:"Nijverheidsstraat 45", en:"Nijverheidsstraat 45" },
+  "hero.factNum2": { hy:"Sint-Katelijne-Waver", nl:"Sint-Katelijne-Waver", en:"Sint-Katelijne-Waver" },
+  "hero.fact2": { hy:"Clemenceaustraat 111", nl:"Clemenceaustraat 111", en:"Clemenceaustraat 111" },
   "hero.factNum3": { hy:"Hamazkayin", nl:"Hamazkayin", en:"Hamazkayin" },
   "hero.fact3": { hy:"հայկական կրթական ցանց", nl:"Armeens onderwijsnetwerk", en:"Armenian education network" },
   "about.eyebrow": { hy:"Մեր դպրոցը", nl:"Onze school", en:"Our school" },
@@ -2998,4 +2999,41 @@ document.getElementById("logoRemoveBtn")?.addEventListener("click", async ()=>{
   }catch(err){
     msg.textContent = "Սխալ՝ " + err.message; msg.classList.add("show","err");
   }
+});
+
+// ---------------------------------------------------------
+// Winter edition: approve / hide / delete wishes hung on the Christmas tree
+// (table from supabase/migrations/0028_tree_wishes.sql)
+// ---------------------------------------------------------
+async function loadWishesAdmin(){
+  const body = document.getElementById("wishesBody");
+  const badge = document.getElementById("wishesBadge");
+  if (!body) return;
+  const { data, error } = await supabase.from("tree_wishes").select("*")
+    .order("approved", { ascending:true }).order("created_at", { ascending:false }).limit(300);
+  if (error){
+    body.innerHTML = `<tr><td colspan="5" style="white-space:normal;">Աղյուսակը դեռ ստեղծված չէ կամ հասանելի չէ (0028_tree_wishes.sql)։ ${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
+  const waiting = data.filter(w=>!w.approved).length;
+  if (badge) badge.textContent = waiting ? `(${waiting})` : "";
+  body.innerHTML = data.length ? data.map(w=>`<tr>
+      <td style="white-space:normal; min-width:220px; overflow-wrap:anywhere;">${escapeHtml(w.message)}</td>
+      <td>${escapeHtml(w.name || "—")}</td>
+      <td>${escapeHtml(String(w.created_at).slice(0,10))}</td>
+      <td>${w.approved ? "Կայքում է" : `<span class="status-pill">Սպասում է</span>`}</td>
+      <td>
+        <button class="btn ${w.approved ? "ghost" : "blue"} small" data-wishset="${w.id}" data-to="${w.approved ? "0" : "1"}">${w.approved ? "Թաքցնել" : "✔ Հաստատել"}</button>
+        <button class="btn danger small" data-wishdel="${w.id}">Ջնջել</button>
+      </td></tr>`).join("") : `<tr><td colspan="5">Դեռ մաղթանքներ չկան։</td></tr>`;
+}
+document.getElementById("wishesBody")?.addEventListener("click", async e=>{
+  const set = e.target.closest("[data-wishset]"), del = e.target.closest("[data-wishdel]");
+  if (!set && !del) return;
+  if (del && !confirm("Ջնջե՞լ այս մաղթանքը։")) return;
+  const { error } = set
+    ? await supabase.from("tree_wishes").update({ approved: set.dataset.to === "1" }).eq("id", set.dataset.wishset)
+    : await supabase.from("tree_wishes").delete().eq("id", del.dataset.wishdel);
+  if (error) alert("Սխալ՝ " + error.message);
+  loadWishesAdmin();
 });

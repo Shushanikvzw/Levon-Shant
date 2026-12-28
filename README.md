@@ -35,6 +35,10 @@ index.html                     the public website (no editing tools) — also wh
                                  and teachers sign in now, via an in-page modal
 admin.html                      the separate admin area: sign-in/sign-up + sidebar dashboard
 style.css                       shared design system for both pages
+mobile.css                      phone and tablet layout for both pages (loaded last)
+winter.css / winter.js / winter-tree.js   winter edition with the wish tree
+seasons.css / seasons.js        Easter, Vardavar, back-to-school and 24 April editions
+supabase/migrations/0028_tree_wishes.sql  table for the wish tree, with staff approval
 app.js                          public-site logic: i18n, calendar, registration forms, EmailJS,
                                  and the parent/teacher portal modal (auth + announcements)
 admin.js                        admin-only logic: auth, all publishing/editing/CRUD actions
@@ -100,6 +104,33 @@ preview.html                    single self-contained file (CSS+JS inlined) of t
                                  in this preview, since it needs admin.js alongside it to work
 README.md                       this file
 ```
+
+## Winter edition (Christmas / New Year)
+
+`winter.css` and `winter.js` add a seasonal look to `index.html`. It switches itself on every
+year from 1 December and off after the end of February (dates at the top of `winter.js`).
+The greeting changes by date: New Year + Christmas until 6 January, New Year until
+13 January, then a general winter title. All texts (HY/NL/EN) are in `TEXT` in `winter.js`.
+
+**Wish tree** (`winter-tree.js`): visitors hang ornaments with a wish. To let everyone see
+each other's wishes, run `supabase/migrations/0028_tree_wishes.sql` once in the Supabase SQL
+Editor. New wishes stay hidden until an admin or SMM approves them in `admin.html` →
+"🎄 Մաղթանքներ". Each winter starts with an empty tree; older wishes stay in the table.
+Without the table the tree still works, but a wish stays on the visitor's own device.
+
+- Test it out of season: `index.html?winter=on` — see the normal site in season: `?winter=off`
+- Remove it for good: delete the three winter lines in the `<head>` of `index.html`.
+
+## Easter, Vardavar and back-to-school editions
+
+`seasons.css` and `seasons.js` hold three more editions that switch themselves on and off:
+Easter (14 days before Easter Sunday to 7 days after), Vardavar (14 days before, Easter + 98
+days, to 3 days after) and back to school (20 August to 30 September). Easter and Vardavar are
+calculated each year. On 23 and 24 April a quiet page for
+Armenian Genocide Remembrance Day replaces any festive edition (`?season=remembrance`).
+
+- Test: `index.html?season=easter`, `?season=vardavar`, `?season=school`, `?season=off`
+- Texts (HY/NL/EN) are in `TEXT` at the top of `seasons.js`.
 
 ## 1. Push this to GitHub
 
