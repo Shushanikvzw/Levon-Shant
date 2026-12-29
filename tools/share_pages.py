@@ -109,7 +109,7 @@ def page(kind, item, lang, img):
     e = lambda s: html.escape(s, quote=True)
     suffix = "" if lang == "hy" else f"-{lang}"
     me = f"{SITE}share/{kind}-{item['id']}{suffix}.html"
-    pic = f"{SITE}share/{img}" if img else f"{SITE}share-image.jpg"
+    pic = f"{SITE}share/{img}" if img else f"{SITE}school.jpg"
     go = f"../?{kind}={item['id']}" + ("" if lang == "hy" else f"&lang={lang}")
     return f"""<!doctype html>
 <html lang="{lang}">
@@ -155,12 +155,14 @@ def main():
         img = picture(name, source_picture(kind, item))
         if img:
             keep.add(img)
-        for lang in LANGS:
-            file = name + ("" if lang == "hy" else f"-{lang}") + ".html"
-            new = page(kind, item, lang, img)
-            if not (OUT / file).exists() or (OUT / file).read_text(encoding="utf8") != new:
-                (OUT / file).write_text(new, encoding="utf8")
-            keep.add(file)
+        # A post keeps both addresses, so a shared link still works after an announcement becomes an event
+        for address in (kind,) if kind == "album" else ("event", "post"):
+            for lang in LANGS:
+                file = f"{address}-{item['id']}" + ("" if lang == "hy" else f"-{lang}") + ".html"
+                new = page(kind, item, lang, img)
+                if not (OUT / file).exists() or (OUT / file).read_text(encoding="utf8") != new:
+                    (OUT / file).write_text(new, encoding="utf8")
+                keep.add(file)
     for old in known - keep:      # deleted on the website: no longer shareable
         (OUT / old).unlink()
     print(f"{len(items)} items, {len(keep)} files, {len(known - keep)} removed")
