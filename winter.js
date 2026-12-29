@@ -216,28 +216,56 @@ ${fir(1400, 670, 1, "#153F43", "#DCEBEA")}
       const cx = cv.getContext("2d");
       const darkAreas = [hero, document.getElementById("wishtree"), band, foot].filter(Boolean);
       const texts = [greet.parentElement, band.querySelector("h2"), band.querySelector(".w-lede"), ...band.querySelectorAll("article > div"), ...document.querySelectorAll(".w-side, .w-tag")];
-      const sprite = (rgb, soft) => { // a round flake with a soft edge, drawn once and reused
-        const c = document.createElement("canvas"); c.width = c.height = 32;
-        const g = c.getContext("2d"), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-        f.addColorStop(0, `rgba(${rgb},1)`); f.addColorStop(soft ? .25 : .6, `rgba(${rgb},${soft ? .8 : .95})`); f.addColorStop(1, `rgba(${rgb},0)`);
-        g.fillStyle = f; g.fillRect(0, 0, 32, 32); return c;
+      /* Flakes are drawn once and reused: 0-1 far away (a soft speck), 2-5 fluffy clumps of
+         crystals, 6-13 single six-armed crystals, each grown with different side branches. */
+      const pen = rgb => {
+        const make = paint => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"); g.translate(48, 48); g.lineCap = "round"; paint(g); return c; };
+        const puff = (g, x, y, r, a) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, `rgba(${rgb},${a})`); f.addColorStop(.45, `rgba(${rgb},${a * .7})`); f.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = f; g.fillRect(-48, -48, 96, 96); };
+        let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; // the same shapes in both colours
+        const specks = [.95, .7].map(a => make(g => puff(g, 0, 0, 46, a)));
+        const clumps = Array.from({ length: 4 }, () => make(g => {
+          puff(g, 0, 0, 34, .55);
+          for (let k = 0; k < 9; k++) { const a = rnd() * 6.283, d = 6 + rnd() * 20; puff(g, Math.cos(a) * d, Math.sin(a) * d, 9 + rnd() * 10, .75); }
+          g.strokeStyle = `rgba(${rgb},.55)`; g.lineWidth = 2.4;
+          for (let k = 0; k < 8; k++) { const a = rnd() * 6.283, d = 14 + rnd() * 14, b = a + 1 + rnd(); g.beginPath(); g.moveTo(Math.cos(a) * d, Math.sin(a) * d); g.lineTo(Math.cos(a) * d + Math.cos(b) * 13, Math.sin(a) * d + Math.sin(b) * 13); g.stroke(); }
+        }));
+        const crystals = Array.from({ length: 8 }, (_, n) => make(g => {
+          puff(g, 0, 0, 44, .2);
+          const twigs = Array.from({ length: 3 + n % 3 }, (_, k, all = 3 + n % 3) => { const at = 11 + (k + rnd() * .5) * 30 / all; return [at, Math.min(16, (43 - at) * (.42 + rnd() * .4) + 2)]; });
+          const plate = 5 + rnd() * 7, tip = n % 2;
+          g.strokeStyle = `rgb(${rgb})`;
+          for (let arm = 0; arm < 6; arm++) {
+            g.lineWidth = 3.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -43); g.stroke();
+            g.lineWidth = 2.5; g.beginPath();
+            for (const [at, len] of twigs) for (const side of [-1, 1]) { g.moveTo(0, -at); g.lineTo(side * len * .866, -at - len * .5); }
+            if (tip) { g.moveTo(-4, -44); g.lineTo(0, -39); g.lineTo(4, -44); }
+            g.stroke(); g.rotate(Math.PI / 3);
+          }
+          g.lineWidth = 2; g.fillStyle = `rgba(${rgb},.45)`; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.lineTo(Math.cos(a) * plate, Math.sin(a) * plate); } g.closePath(); g.fill(); g.stroke();
+        }));
+        return [...specks, ...clumps, ...crystals];
       };
-      const WHITE = [sprite("255,255,255"), sprite("255,255,255", 1)], ICE = [sprite("120,170,190"), sprite("120,170,190", 1)];
-      const M = 14; // margin outside the screen where flakes wrap around
+      const WHITE = pen("255,255,255"), ICE = pen("116,163,186");
+      const M = 18; // margin outside the screen where flakes wrap around
       const wrap = (v, max) => ((v + M) % (max + 2 * M) + max + 2 * M) % (max + 2 * M) - M;
+      let R = 1; // pixels per CSS pixel
       let W = 0, H = 0, flakes = [], raf = 0, last = 0, time = 0, lastScroll = scrollY;
       const size = () => {
-        const r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+        R = Math.min(devicePixelRatio || 1, 2); const w = cv.clientWidth, h = cv.clientHeight;
         if (!w || !h || (w === W && h === H)) return;
         const n = Math.round(Math.max(55, Math.min(210, w * h / 7600)));
         if (!flakes.length) flakes = Array.from({ length: 210 }, (_, i) => {
           const z = Math.random() ** 1.7; // many far flakes, few near ones
-          return { x: Math.random() * w, y: Math.random() * h, z, r: 1.8 + z * 4.6, v: 24 + z * 52 + Math.random() * 10, a: .5 + z * .4,
-            s1: .5 + Math.random() * .7, s2: 1.3 + Math.random() * 1.1, p1: Math.random() * 6.3, p2: Math.random() * 6.3, w: 7 + Math.random() * 13, white: 1, dim: 1, soft: z > .72 ? 1 : 0 };
+          const near = (z - .66) / .34, kind = z < .4 ? i % 2 : z < .66 ? 2 + i % 4 : 6 + i % 8;
+          return { x: Math.random() * w, y: Math.random() * h, z, kind, r: z < .4 ? 1.7 + z * 3.4 : z < .66 ? 3.4 + z * 3.4 : 5.4 + near * 6.6,
+            // single crystals are light and drift down more slowly than their size suggests
+            v: (z < .66 ? 22 + z * 58 : 50 + near * 20) + Math.random() * 12, a: z < .4 ? .55 + z * .6 : z < .66 ? .85 : .95 - near * .2,
+            turn: Math.random() * 6.3, spin: (Math.random() - .5) * 1.3, tilt: Math.random() * 6.3, roll: .5 + Math.random() * 1.1,
+            s1: .5 + Math.random() * .7, s2: 1.3 + Math.random() * 1.1, p1: Math.random() * 6.3, p2: Math.random() * 6.3, w: 7 + Math.random() * 15, white: 1, dim: 1 };
         });
         else if (w !== W || h !== H) for (const f of flakes) { f.x *= w / W; f.y *= h / H; }
         flakes.forEach((f, i) => { f.on = i < n; });
-        W = w; H = h; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+        W = w; H = h; cv.width = W * R; cv.height = H * R; cx.setTransform(R, 0, 0, R, 0, 0);
         draw(0);
       };
       const draw = dt => {
@@ -255,11 +283,19 @@ ${fir(1400, 670, 1, "#153F43", "#DCEBEA")}
           f.x = wrap(f.x + (breeze * (.5 + f.z) + sway) * dt, W);
           const onDark = dark.some(d => f.y >= d.top && f.y < d.bottom), onText = tx.some(t => f.x > t.left && f.x < t.right && f.y > t.top && f.y < t.bottom);
           f.white += ((onDark ? 1 : 0) - f.white) * ease; f.dim += ((onText ? .4 : 1) - f.dim) * ease;
-          const d = f.r * 2, a = f.a * f.dim;
-          if (f.white > .02) { cx.globalAlpha = a * f.white; cx.drawImage(WHITE[f.soft], f.x - f.r, f.y - f.r, d, d); }
-          if (f.white < .98) { cx.globalAlpha = a * (1 - f.white); cx.drawImage(ICE[f.soft], f.x - f.r, f.y - f.r, d, d); }
+          // clumps and crystals tumble: they rotate and tip over, so they look narrower now and then
+          const r = f.r; let flat = 1;
+          if (f.kind > 1) {
+            f.turn += f.spin * dt; f.tilt += f.roll * dt;
+            flat = f.kind > 5 ? .42 + .58 * Math.abs(Math.cos(f.tilt)) : .8 + .2 * Math.cos(f.tilt);
+            const c = Math.cos(f.turn), n = Math.sin(f.turn);
+            cx.setTransform(R * c, R * n, -R * n * flat, R * c * flat, R * f.x, R * f.y);
+          } else cx.setTransform(R, 0, 0, R, R * f.x, R * f.y);
+          const d = r * 2, a = f.a * f.dim;
+          if (f.white > .02) { cx.globalAlpha = a * f.white; cx.drawImage(WHITE[f.kind], -r, -r, d, d); }
+          if (f.white < .98) { cx.globalAlpha = a * (1 - f.white) * (f.kind < 2 ? .75 : 1); cx.drawImage(ICE[f.kind], -r, -r, d, d); }
         }
-        cx.globalAlpha = 1;
+        cx.setTransform(R, 0, 0, R, 0, 0); cx.globalAlpha = 1;
       };
       const tick = ts => { raf = 0; draw(last ? Math.min((ts - last) / 1000, .1) : 0); last = ts; run(); };
       const run = () => { if (snowing && !raf) raf = requestAnimationFrame(tick); };

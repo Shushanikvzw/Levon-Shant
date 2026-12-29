@@ -240,3 +240,8 @@ html.winter{
   .winter .nav-actions{gap:6px;}
   .winter .nav-actions .staff-login-btn{font-size:.78rem; padding-right:12px;}
 }
+.winter .w-share{margin-top:26px; padding-top:22px; border-top:1px solid rgba(255,255,255,.2);}
+.winter .w-share .btn{background:#fff; color:#14272C; min-height:48px; gap:9px;}
+.winter .w-share .btn:hover{background:#FFE9A8;}
+.winter .w-share svg{width:19px; height:19px; flex:none;}
+.winter .w-share p{margin:8px 0 0; font-size:.88rem; color:#CFE0E2;}

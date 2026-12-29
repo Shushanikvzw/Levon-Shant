@@ -35,6 +35,7 @@ window.winterOrnament = (kind, color) => {
 window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
   const T = {
     hy: {
+      share: "Հրավիրեք ուրիշներին", shareHint: "Ուղարկեք տոնածառի հղումը, որ հարազատներն ու ընկերներն էլ իրենց խաղալիքը կախեն։", shareText: "Լևոն Շանթ դպրոցի մաղթանքների տոնածառ․ կախեք ձեր խաղալիքն ու մաղթանքը 🎄",
       cta: "Կախել մաղթանք տոնածառին", title: "Մաղթանքների տոնածառ", lede: "Ընտրեք խաղալիք, գրեք Ձեր մաղթանքը և կախեք այն մեր տոնածառին։",
       kind: "Խաղալիք", kinds: ["Նուռ", "Գորգանախշ", "Հավերժություն", "Խաչքար", "Խաղող", "Թռչնագիր"], color: "Գույն", colors: ["Կարմիր", "Ոսկեգույն", "Կապույտ", "Սպիտակ", "Վարդագույն"],
       msg: "Ձեր մաղթանքը", ph: "Օրինակ՝ առողջություն և խաղաղություն բոլորին", name: "Անուն (ըստ ցանկության)",
@@ -46,6 +47,7 @@ window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
       pending: "Սպասում է հաստատման", mine: "Տեսանելի է միայն Ձեզ", sample: "Օրինակ՝ նախադիտման համար", ghost: "Ձեր խաղալիքը. տեղափոխեք սլաքներով", wish: "Մաղթանք"
     },
     nl: {
+      share: "Nodig anderen uit", shareHint: "Stuur de link van de boom door, zodat familie en vrienden ook een versiering kunnen ophangen.", shareText: "De wensboom van de Levon Shant school: hang ook jouw versiering en wens op 🎄",
       cta: "Hang een wens in de boom", title: "De wensboom", lede: "Kies een versiering, schrijf je wens en hang ze in onze kerstboom.",
       kind: "Versiering", kinds: ["Granaatappel", "Tapijtbal", "Eeuwigheid", "Kruissteen", "Druiven", "Vogel"], color: "Kleur", colors: ["Rood", "Goud", "Blauw", "Wit", "Roze"],
       msg: "Jouw wens", ph: "Bijvoorbeeld: gezondheid en vrede voor iedereen", name: "Voornaam (niet verplicht)",
@@ -57,6 +59,7 @@ window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
       pending: "Wacht op goedkeuring", mine: "Alleen zichtbaar voor jou", sample: "Voorbeeld in deze preview", ghost: "Jouw versiering, verplaats ze met de pijltjestoetsen", wish: "Wens"
     },
     en: {
+      share: "Invite others", shareHint: "Send the link of the tree, so family and friends can hang an ornament too.", shareText: "The wish tree of the Levon Shant school: hang your own ornament and wish 🎄",
       cta: "Hang a wish on the tree", title: "The wish tree", lede: "Choose an ornament, write your wish and hang it on our Christmas tree.",
       kind: "Ornament", kinds: ["Pomegranate", "Carpet ball", "Eternity", "Khachkar", "Grapes", "Bird"], color: "Colour", colors: ["Red", "Gold", "Blue", "White", "Pink"],
       msg: "Your wish", ph: "For example: health and peace for everyone", name: "First name (optional)",
@@ -130,6 +133,7 @@ window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
         <p class="w-place"></p><button type="submit" class="btn apricot"></button><p class="w-status" role="status"></p>
       </form>
       <fieldset class="w-modes"><legend></legend><div>${MODES.map(m => `<label><input type="radio" name="wLights" value="${m}"><span></span></label>`).join("")}</div><p></p></fieldset>
+      <div class="w-share"><button type="button" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.600 10.800 15.400 6.900M8.600 13.200l6.800 3.900" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="5.500" r="3" fill="currentColor"/><circle cx="18" cy="18.500" r="3" fill="currentColor"/></svg><span></span></button><p></p></div>
     </div></div>`;
   hero.after(sec);
   const cta = document.createElement("a"); cta.className = "btn ghost w-cta"; cta.href = "#wishtree"; $(".hero-cta", hero)?.append(cta);
@@ -229,6 +233,7 @@ window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
     $(".w-colors legend", sec).textContent = l.color; sec.querySelectorAll(".w-colors input").forEach((e, i) => { e.setAttribute("aria-label", l.colors[i]); e.parentElement.title = l.colors[i]; });
     $("[for=wMsg]", sec).textContent = l.msg; msg.placeholder = l.ph; $("[for=wName]", sec).textContent = l.name; $(".w-hint", sec).textContent = l.hint;
     submit.textContent = l.hang; $(".w-place", sec).textContent = l.place; $(".w-spin p", sec).textContent = l.spin; sec.querySelectorAll(".w-spin button").forEach((b, i) => { b.setAttribute("aria-label", l.turns[i]); }); status.textContent = statusKey ? l[statusKey] : "";
+    $(".w-share span", sec).textContent = l.share; $(".w-share p", sec).textContent = l.shareHint;
     $(".w-modes legend", sec).textContent = l.lights; sec.querySelectorAll(".w-modes span").forEach((e, i) => { e.textContent = l.modes[i]; }); $(".w-modes p", sec).textContent = l.bulbs;
     $("[data-step='-1']", sec).setAttribute("aria-label", l.prev); $("[data-step='1']", sec).setAttribute("aria-label", l.next); ghost.setAttribute("aria-label", l.ghost);
     drawTree(); drawTag();
@@ -256,6 +261,18 @@ window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
     const i = wishes.findIndex(w => w.id === current), n = wishes.length;
     open(wishes[i < 0 ? 0 : (i + +b.dataset.step + n) % n].id);
   });
+
+  /* ---------- sharing: /tree/ (nl.html, en.html) shows the tree's own picture in WhatsApp, Facebook, … and leads here ---------- */
+  $(".w-share button", sec).addEventListener("click", () => window.schoolShare?.({ page: "tree/", title: t().shareText }));
+  if (/[?&]tree=/.test(location.search)) {
+    // Opened from a shared link: go straight to the tree, and stay there while the page above it is still loading
+    history.scrollRestoration = "manual";
+    let stay = true;
+    const go = () => { if (stay) sec.scrollIntoView({ behavior: "instant", block: "start" }); };
+    for (const ev of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(ev, () => { stay = false; }, { once: true, passive: true });
+    const watch = new ResizeObserver(go); watch.observe(hero); watch.observe(document.querySelector("header.site"));
+    go(); addEventListener("load", go); setTimeout(() => { stay = false; watch.disconnect(); }, 4000);
+  }
 
   /* ---------- lights ---------- */
   const setLights = m => { document.documentElement.dataset.lights = m; $(`[name=wLights][value=${m}]`, sec).checked = true; };
