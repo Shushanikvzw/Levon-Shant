@@ -871,11 +871,11 @@ async function sharePicture(src, title){
     return navigator.canShare({ files:[file], text:title }) ? file : null;
   }catch(err){ return null; }
 }
-// Also used by the Christmas tree (winter-tree.js): page "tree/" is a small page of its own
+// Also used by the Christmas tree (winter-tree.js): page "tree" is tree.html, tree-nl.html or tree-en.html
 window.schoolShare = (what)=> openShare(what);
 function pageLink(page){
   const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/[^/]*$/, "") : SITE_URL;
-  return new URL(page + (currentLang === "hy" ? "" : `${currentLang}.html`), base).href;
+  return new URL(`${page}${currentLang === "hy" ? "" : `-${currentLang}`}.html`, base).href;
 }
 async function openShare({ key, id, page, title, date, image }){
   shareOpener = document.activeElement;

@@ -262,8 +262,8 @@ window.startWishTree = ({ hero, light, STAR, PIC, seasonStart }) => {
     open(wishes[i < 0 ? 0 : (i + +b.dataset.step + n) % n].id);
   });
 
-  /* ---------- sharing: /tree/ (nl.html, en.html) shows the tree's own picture in WhatsApp, Facebook, … and leads here ---------- */
-  $(".w-share button", sec).addEventListener("click", () => window.schoolShare?.({ page: "tree/", title: t().shareText }));
+  /* ---------- sharing: tree.html (tree-nl.html, tree-en.html) shows the tree's own picture in WhatsApp, Facebook, … and leads here ---------- */
+  $(".w-share button", sec).addEventListener("click", () => window.schoolShare?.({ page: "tree", title: t().shareText }));
   if (/[?&]tree=/.test(location.search)) {
     // Opened from a shared link: go straight to the tree, and stay there while the page above it is still loading
     history.scrollRestoration = "manual";
